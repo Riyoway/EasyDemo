@@ -30,7 +30,7 @@ python -B scripts/demo.py render takes/board/edit.json --size 1920 1080 --fps 60
 
 ## Project backgrounds
 
-Use `{"background":{"mode":"topography"}}` for animated contour lines. EasyDemo generates a continuous loop with adjustable colors, speed, line density and opacity. The GPU sample demonstrates this mode.
+Use `{"background":{"mode":"topography"}}` for a monochrome contour map. A small hill follows the recorded pointer and each click sends a ripple through the lines. The GPU sample demonstrates this effect. Choose `"theme":"light"` for a pale background, or set `"intro":0` and `"interactive":false` for a seamless background loop.
 
 To use a local image collection, run `python -B scripts/demo.py wallpapers "path/to/wallpapers"` once. Run `python -B scripts/demo.py wallpapers` to list eligible filenames. Automatic selection uses the registered files, adjusts blur and brightness, and saves the choice per project. With an empty gallery, automatic selection uses animated topography. See [background controls](references/edit.md#project-backgrounds).
 

@@ -73,13 +73,14 @@ class Stage:
     def project(self, x, y):
         return (self.x + x*self.sw)/self.size[0], (self.y + y*self.sh)/self.size[1]
 
-    def place(self, src, seconds=0):
+    def place(self, src, seconds=0, pointer=None, start=0):
         if self.matte is None and self.terrain is None:
             if isinstance(self.background, dict):
                 self.background = backgrounds.resolve(self.background, self.base, src)
                 if self.background["mode"] == "topography":
                     from topography import Topography
-                    self.terrain = Topography(self.size, self.background, self.inset)
+                    self.terrain = Topography(self.size, self.background, self.inset,
+                                              pointer, self.project, start)
                 else:
                     self.matte = backgrounds.paint(self.size, self.background, self.base)
             else:

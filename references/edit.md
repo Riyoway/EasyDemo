@@ -53,15 +53,22 @@ Put this object at the top of a capture plan or video edit. The top-level settin
 {
   "background": {
     "mode": "topography",
-    "colors": ["#08152b", "#175060", "#83d7cb"],
-    "period": 20,
-    "density": 1,
-    "opacity": 0.38
+    "theme": "dark",
+    "levels": 16,
+    "speed": 1,
+    "scale": 1,
+    "peak": 1,
+    "interactive": true
   }
 }
 ```
 
-The colors control the base, terrain tint and contour ink. A cycle lasts `period` seconds (1–300). Increase `density` (0.3–2) for closer lines and `opacity` (0–1) for stronger contrast. The terrain evolves in output time, including during pauses. Every fifth contour is heavier. Try `style.padding` near 0.09 so the animated margins remain visible. A color or gradient provides a stationary alternative.
+The terrain rises over the first 1.8 seconds. A spring follows the recorded pointer and raises a hill. Each click creates an outward ripple that fades over 2.6 seconds. The output includes only interactions from the selected interval. Pointer data drives these effects even if you hide the cursor graphic. Use `style.padding` around 0.11 to show the moving margins.
+
+- Choose `dark` or `light`. Override the ink with `lineColor` or supply three `colors` for edge, center and ink. Set `opacity` from 0 to 1.
+- Increase `levels` (1–64) to pack lines closer together. Every fifth line is heavier. Increase `scale` (0.25–4) for broader hills. Older `density` values map to 16 times their value in levels.
+- Adjust `peak` (0–3) for cursor height. Set `interactive` to false for ambient drift alone. Set `reducedMotion` to true to freeze the background.
+- `speed` (0–5) multiplies terrain drift. For a seamless loop, set `intro` to 0, `interactive` to false and `speed` to 1. Render one full `period` (1–300 seconds, default 24). Intro and click timing use seconds independently of drift speed.
 
 ## Direct the camera
 

@@ -13,6 +13,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backgrounds import catalog, paint, register, resolve
 from capture import capture, read, write
 from compose import Stage
+from motion import Pointer
+from topography import Topography, settings
 
 
 class BackgroundTests(unittest.TestCase):
@@ -52,6 +54,7 @@ class BackgroundTests(unittest.TestCase):
         with patch("backgrounds.CATALOG", self.base/"absent.json"):
             recipe = resolve({}, self.base, self.light)
         self.assertEqual(recipe["mode"], "topography")
+        recipe["intro"] = 0
         stage = Stage(self.light.size, (320,180), {"background":recipe, "padding":.12})
         stage.place(self.light, 0)
         first = stage.cached.tobytes()
@@ -71,6 +74,33 @@ class BackgroundTests(unittest.TestCase):
         self.assertEqual(resolve({}, self.base, self.light), light)
         self.assertEqual(resolve({}, self.base/"other", self.dark), dark)
         self.assertEqual(resolve(opts, self.base, self.dark), dark)
+
+    def test_topography_uses_trimmed_click_time_and_wave_expires(self):
+        track = Pointer([dict(kind="click", t=2, x=.5, y=.5),
+                         dict(kind="click", t=3.5, x=.5, y=.5)])
+        recipe = settings(dict(peak=0, intro=0, speed=0))
+        terrain = Topography((180,100), recipe, (90,50,90,50), track, start=3)
+        base = terrain.frame(0).tobytes()
+        self.assertEqual(terrain.frame(.45).tobytes(), base)
+        self.assertNotEqual(terrain.frame(.94).tobytes(), base)
+        self.assertEqual(terrain.frame(3.2).tobytes(), base)
+        self.assertNotEqual(terrain.frame(.94).tobytes(), base)
+
+    def test_peak_follows_pointer_and_settles_after_hide(self):
+        track = Pointer([dict(kind="move", t=.5, x=.5, y=.5),dict(kind="hide",t=2)])
+        terrain = Topography((180,100), settings(dict(intro=0, speed=0)),
+                             (90,50,90,50), track)
+        base = terrain.frame(0).tobytes()
+        self.assertNotEqual(terrain.frame(1.4).tobytes(), base)
+        self.assertEqual(terrain.frame(3).tobytes(), base)
+
+    def test_reduced_motion_and_color_settings(self):
+        recipe = settings(dict(theme="light", lineColor="#87a3dd", reducedMotion=True))
+        self.assertEqual(recipe["colors"][2], "#87a3dd")
+        track = Pointer([dict(kind="click",t=.3,x=.4,y=.5)])
+        terrain = Topography((180,100), recipe, (90,50,90,50), track)
+        self.assertEqual(terrain.frame(0).tobytes(), terrain.frame(1).tobytes())
+        self.assertEqual(settings(recipe),recipe)
 
     def test_capture_snapshots_local_wallpaper(self):
         photo = self.base/"studio.png"
