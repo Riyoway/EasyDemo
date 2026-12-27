@@ -2,10 +2,12 @@
 
 import math
 from functools import lru_cache
+from pathlib import Path
 
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageOps
 
 from motion import clamp, ease, mix, number, point
+import backgrounds
 
 R = Image.Resampling
 
@@ -27,7 +29,7 @@ def backdrop(size, colors):
 
 
 class Stage:
-    def __init__(self, src, dest, style):
+    def __init__(self, src, dest, style, base=Path(".")):
         self.out = dest
         self.sw, self.sh = src
         w, h = dest
@@ -35,7 +37,10 @@ class Stage:
         scale = max(self.sw/(w - 2*pad), self.sh/(h - 2*pad))
         self.size = (round(w*scale), round(h*scale))
         self.x, self.y = [(a-b)//2 for a, b in zip(self.size, src)]
-        self.matte = backdrop(self.size, style.get("background", ["#858bcb", "#654f92", "#f4c7b3"]))
+        self.base = base
+        self.background = style.get("background", ["#858bcb", "#654f92", "#f4c7b3"])
+        self.matte = None
+        self.shadows = []
         self.blur = number(style.get("blur", .32), 0, 1, "blur")
         self.redactions = []
         for l, t, r, b in style.get("masks", []):
@@ -58,13 +63,22 @@ class Stage:
                     shadow = Image.new("L", self.size)
                     shadow.paste(self.mask, (self.x, self.y + round(d*shift)))
                     shadow = shadow.filter(ImageFilter.GaussianBlur(d*sigma)).point(lambda c: c*opacity*strength)
-                    self.matte.paste("#100e25", (0, 0, *self.size), shadow)
+                    self.shadows.append(shadow)
         self.cached = self.source = self.key = self.still = None
 
     def project(self, x, y):
         return (self.x + x*self.sw)/self.size[0], (self.y + y*self.sh)/self.size[1]
 
     def place(self, src):
+        if self.matte is None:
+            if isinstance(self.background, dict):
+                self.background = backgrounds.resolve(self.background, self.base, src)
+                self.matte = backgrounds.paint(self.size, self.background, self.base)
+            else:
+                self.matte = backdrop(self.size, self.background)
+            for shadow in self.shadows:
+                self.matte.paste("#100e25", (0, 0, *self.size), shadow)
+            self.shadows.clear()
         if src is not self.source:
             if src.size != (self.sw, self.sh):
                 raise ValueError("Capture resolution changed")

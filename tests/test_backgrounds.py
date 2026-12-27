@@ -1,0 +1,83 @@
+"""Regression tests for project selection, capture snapshots and legacy edits."""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from PIL import Image
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from backgrounds import paint, resolve
+from capture import capture, read, write
+from compose import Stage
+
+
+class BackgroundTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.base = Path(temp.name)
+        self.light = Image.new("RGB", (200, 120), "#fffaf2")
+        self.dark = Image.new("RGB", (200, 120), "#152538")
+
+    def test_project_lock_overrides_later_choices_and_survives_fixed_override(self):
+        first = resolve({"choice": "peaks", "blur": 9}, self.base, self.light)
+        self.assertEqual(first["image"], "peaks")
+        self.assertEqual(first["blur"], 9)
+        self.assertEqual(resolve({"choice":"forest"}, self.base, self.dark), first)
+        fixed = resolve({"mode":"fixed","image":"forest"}, self.base, self.dark)
+        self.assertEqual(fixed["image"], "forest")
+        self.assertEqual(resolve({}, self.base, self.dark), first)
+        self.assertEqual(read(self.base/".easydemo/background.json"), first)
+
+    def test_unlocked_local_matching_and_independent_projects(self):
+        opts = {"mode":"auto","lockPerProject":False}
+        light = resolve(opts, self.base, self.light)
+        dark = resolve(opts, self.base, self.dark)
+        self.assertFalse((self.base/".easydemo").exists())
+        self.assertNotEqual(light["image"], dark["image"])
+        self.assertNotEqual(light["brightness"], dark["brightness"])
+        self.assertEqual(resolve({}, self.base, self.light), light)
+        self.assertEqual(resolve({}, self.base/"other", self.dark), dark)
+        self.assertEqual(resolve(opts, self.base, self.dark), dark)
+
+    def test_capture_snapshots_local_wallpaper(self):
+        photo = self.base/"studio.png"
+        self.light.save(photo)
+        plan = self.base/"plan.json"
+        write(plan, dict(kind="web",steps=[],background=dict(
+            mode="fixed",image=photo.name,blur=0,brightness=1)))
+        take = self.base/"take"
+        def record(recorder, spec):
+            self.dark.save(take/"frames/0.png")
+            recorder.frames = [[0, "frames/0.png"]]
+            return dict(size=self.dark.size,duration=1,frames=recorder.frames,samples=1)
+        with patch("capture.Web"), patch("capture.Recorder.run",record):
+            edit = capture(plan,take)
+        photo.unlink()
+        recipe = read(edit)["style"]["background"]
+        self.assertEqual(recipe["image"],"wallpaper.png")
+        self.assertEqual(paint((80,120),recipe,take).getpixel((0,0)),(255,250,242))
+
+    def test_fixed_recipe_does_not_reanalyze_and_colors_still_work(self):
+        saved = resolve({}, self.base, self.light)
+        with patch("backgrounds.analyze", side_effect=AssertionError("analyzed again")):
+            stage = Stage(self.dark.size,(320,180),dict(background=saved),self.base/"take")
+            stage.place(self.dark)
+            self.assertEqual(stage.background,saved)
+        for bg in ("#abcabc",["#123","#456","#789"]):
+            stage = Stage(self.light.size,(320,180),dict(background=bg))
+            stage.place(self.light)
+            self.assertEqual(stage.background,bg)
+
+    def test_invalid_background_fails_before_recording(self):
+        for options in ({"mode":"fixed","image":"absent.jpg"},{"choice":"missing"},
+                        {"blur":-1},{"brightness":9},{"lockPerProject":"false"}):
+            plan = self.base/"bad.json"
+            write(plan,dict(kind="web",steps=[],background=options))
+            with patch("capture.Web") as browser, self.assertRaises(ValueError):
+                capture(plan,self.base/"invalid")
+            browser.assert_not_called()

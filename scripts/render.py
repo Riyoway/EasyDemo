@@ -11,6 +11,7 @@ from tempfile import TemporaryDirectory
 from PIL import Image
 
 from capture import read, write
+import backgrounds
 from compose import Stage, draw_pointer, sheet
 from motion import Camera, Pointer, number, validate_events
 
@@ -135,7 +136,12 @@ def render(edit, output, size=None, fps=None):
     number(opt.get("blur", .26), 0, 1, "cursor.blur")
     pointer = Pointer(events, opt.get("smooth", .042), opt.get("idle", 1.65))
     draw = opt.get("show", take)
-    stage = Stage(info["size"], (w, h), cfg.get("style", {}))
+    style = cfg.get("style", {}).copy()
+    if "background" in cfg:
+        style["background"] = cfg["background"]
+    elif not take:
+        style.setdefault("background", {"mode": "auto"})
+    stage = Stage(info["size"], (w, h), style, edit.parent)
     rel = []
     for original in events:
         if original.get("until", original["t"]) < start or original["t"] >= end:
@@ -199,6 +205,8 @@ def render(edit, output, size=None, fps=None):
                       cursor=bool(draw and any(e["kind"] != "hide" for e in pointer.dots)),
                       cursorOffscreenFrames=len(outside), firstCursorExit=outside[0] if outside else None,
                       frames=count)
+        if isinstance(stage.background, dict):
+            result["background"] = dict(stage.background, image=Path(stage.background["image"]).name)
         if take and "captureBackend" in info:
             result["captureBackend"] = info["captureBackend"]
             result["inputBackend"] = info["inputBackend"]

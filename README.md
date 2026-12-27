@@ -28,6 +28,12 @@ Review `renders/board.review.jpg` and `renders/board.report.json`. Change `takes
 python -B scripts/demo.py render takes/board/edit.json --size 1920 1080 --fps 60 -o renders/board-hd.mp4
 ```
 
+## Project backgrounds
+
+The agent picks a wallpaper for the first take based on the app's visual style. The standalone CLI can also choose locally from the opening frame. EasyDemo adjusts blur and brightness and saves the selection alongside the plan. Subsequent recordings in that directory share the same look. Each take stores its own settings for re-editing.
+
+Use a [custom image or fixed background](references/edit.md#project-backgrounds) to match a product's branding. The [bundled wallpaper terms](assets/wallpapers/README.md) cover the two included photographs.
+
 ## Windows capture
 
 Use `python -B scripts/demo.py inspect --title "Example Studio" --png before.png` to identify the target. The [Windows guide](references/windows.md) covers GPU capture, client coordinates, guarded foreground mode, test plans and failure handling. Foreground mode moves the real pointer and sends keyboard input. Use it when you intend to give the selected app control of the desktop during capture.

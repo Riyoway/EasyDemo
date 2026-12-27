@@ -9,3 +9,4 @@ build/
 *.review.jpg
 *.report.json
 /before.png
+.easydemo/

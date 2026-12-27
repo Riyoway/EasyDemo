@@ -13,7 +13,7 @@
   "edit": {
     "size": [1280, 720], "fps": 60,
     "camera": {"curve":"spring", "in": 0.88, "hold": 0.62, "out": 1.04},
-    "style": {"background": ["#899FAE", "#384564", "#F9C89A"], "padding": 0.072},
+    "style": {"background": {"mode": "auto", "choice": "peaks", "lockPerProject": false}, "padding": 0.072},
     "cursor": {"idle": 1.2, "size": 0.037}
   }
 }

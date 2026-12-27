@@ -37,6 +37,12 @@ Use window messages for background-safe controls. For a canvas, custom input han
 
 Follow [capture plans](references/plan.md). Use a fresh headless browser, actual selectors, `ready` for initial loading and `expect` for state changes. Include a short pause between typing and submitting. Use test data appropriate for the requested language and region.
 
+## Choose the project background
+
+Honor an explicit wallpaper, color or gradient first. Otherwise, check for `.easydemo/background.json` beside the plan. Reuse that selection for future takes. Keep plans for the same product together in one project directory.
+
+For a new project, visually compare the real opening screen with [Forest](assets/wallpapers/forest.jpg) and [Peaks](assets/wallpapers/peaks.jpg). Consider the product's tone, dominant hues, edge contrast and how much detail competes with the controls. Forest suits organic, warm or green interfaces. Peaks gives busy, blue or technical screens a quieter frame. Choose the better fit and put `"background":{"mode":"auto","choice":"peaks","lockPerProject":true,"blur":"auto","brightness":"auto"}` at the top of the plan, substituting your choice. If no preview is available, omit `choice` so the CLI analyzes the first frame locally. Review the opening and final wide shots and adjust if needed. Use [background settings](references/edit.md#project-backgrounds) for manual choices and repeatable exports.
+
 ## Record and edit
 
 Start from a [capture plan](references/plan.md). Keep nearby targets at a consistent zoom. Use `frame` when the result appears beside the click, and `edit.camera.curve` set to `spring` for a quick approach and gentle landing.

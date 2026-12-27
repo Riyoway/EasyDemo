@@ -4,6 +4,7 @@ import io
 import json
 import math
 import random
+import shutil
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -13,6 +14,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 
 from controls import key_codes
+import backgrounds
 from motion import arc, clamp, ease, number, point
 
 
@@ -367,6 +369,11 @@ def capture(plan, folder, foreground=False, backend=None):
     if backend is not None:
         spec["captureBackend"] = backend
     validate_plan(spec, foreground)
+    edit_config = spec.get("edit", {}).copy()
+    style = edit_config.setdefault("style", {})
+    options = edit_config.pop("background", style.get("background", {"mode":"auto"}))
+    options = spec.get("background", options)
+    backgrounds.validate(options, plan.parent)
     win, observe = spec["kind"] == "windows", "observe" in spec
     if folder.exists() and any(folder.iterdir()):
         raise ValueError(f"Use a new or empty take folder: {folder}")
@@ -394,7 +401,18 @@ def capture(plan, folder, foreground=False, backend=None):
             raise
     write(folder / "frames.json", manifest)
     edit = folder / "edit.json"
-    write(edit, {**spec.get("edit", {}), "source": "frames.json", "events": rec.events})
+    try:
+        with Image.open(folder / manifest["frames"][0][1]) as frame:
+            background = backgrounds.resolve(options, plan.parent, frame)
+        if isinstance(background, dict) and background["image"] not in backgrounds.BUNDLED:
+            source = backgrounds.image_path(background["image"], plan.parent)
+            snapshot = folder / ("wallpaper" + source.suffix)
+            shutil.copyfile(source, snapshot)
+            background["image"] = snapshot.name
+        style["background"] = background
+    finally:
+        # Preserve the interaction track even if a wallpaper becomes unavailable.
+        write(edit, {**edit_config, "source": "frames.json", "events": rec.events})
     print(f"{edit} | {manifest['duration']:.2f}s | {len(rec.frames)} distinct frames / {rec.samples} samples")
     if win and not observe and len(rec.frames) == 1 and any(
             s["op"] in ("click","drag","type","key","scroll") for s in spec["steps"]):

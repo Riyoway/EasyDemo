@@ -25,6 +25,27 @@
 - `style.padding` is a fraction of the shorter output edge. `radius` is a fraction of the shorter source edge. `shadow` sets opacity. `blur` integrates camera motion over 0–1 frame of shutter time. `background` accepts one color or an array of three colors. A different aspect ratio adds space around the image. Set `padding` to 0 for a full-bleed presentation at the same aspect ratio.
 - `style.masks` contains fixed opaque rectangles such as `[[0.7,0.01,0.98,0.08]]`. Each uses normalized [left,top,right,bottom] before zoom. These masks cover fixed areas in the export. Moving content, audio and source frames still need separate privacy checks.
 
+## Project backgrounds
+
+Put this object at the top of a capture plan or video edit. The top-level setting overrides `style.background`. New captures and direct video imports default to automatic selection. Existing takes with no background setting keep the original gradient.
+
+```json
+{
+  "background": {
+    "mode": "auto",
+    "lockPerProject": true,
+    "blur": "auto",
+    "brightness": "auto"
+  }
+}
+```
+
+- The project is the directory containing the plan or video edit. The first selection is stored in `.easydemo/background.json` there. Use a writable directory per product. Move the lock file aside to start a new selection. The bundled sample plans disable locking so they can run independently.
+- In auto mode the agent can provide a first choice of `forest` or `peaks` in the `choice` field. A saved selection takes priority. Without either, the CLI measures the opening frame's color, lightness and edge detail locally. Set `lockPerProject` to false to skip reading and writing the project lock.
+- For an override use `"background":{"mode":"fixed","image":"forest"}` or `"background":{"mode":"fixed","image":"media/studio.jpg","blur":10,"brightness":0.85}`. Paths resolve relative to the plan or edit. Use local still images you have permission to use. Fixed mode applies to this take and leaves the project choice available for later captures.
+- Blur is a Gaussian radius from 0 to 100 at a 1080-pixel short edge. Brightness is a multiplier from 0.1 to 4. Use 0 and 1 respectively for the original appearance. Both settings accept `"auto"`. Explicit numbers override the saved corrections. Camera motion blur uses the separate `style.blur` setting.
+- Capture saves the resolved settings in `edit.json` under `style.background` and copies a custom image into the take. The export report records the wallpaper name and actual corrections. Preserve the take directory for rerenders.
+
 ## Direct the camera
 
 `camera.curve` defaults to `smooth` for a symmetric ease. Set it to `spring` for a faster approach with a damped finish. The camera settles without overshooting. The click has a small rebound.
