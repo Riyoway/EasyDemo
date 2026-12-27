@@ -1,0 +1,19 @@
+{
+  "kind": "web", "url": "board.html", "viewport": [1280, 720], "scale": 1.5,
+  "ready": "#task", "start": [0.41, 0.56],
+  "steps": [
+    {"op": "click", "selector": "#task", "frame": [0.517, 0.46], "after": 0.16},
+    {"op": "type", "text": "Review the final cut", "after": 0.42},
+    {"op": "click", "selector": "#add", "frame": [0.583, 0.51], "zoom": 1.44, "after": 1.35},
+    {"op": "expect", "selector": "#latest"},
+    {"op": "click", "selector": "#latest", "frame": [0.51, 0.475], "zoom": 1.84, "after": 0.27},
+    {"op": "expect", "selector": "#latest.done"}
+  ],
+  "outro": 2.45,
+  "edit": {
+    "size": [1280, 720], "fps": 60,
+    "camera": {"zoom": 1.79, "hold": 0.72, "join": 3.15},
+    "style": {"background": ["#8497a1", "#40705f", "#e6eca9"]},
+    "cursor": {"idle": 1.4}
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "windows",
+  "title": "Solstice GPU fixture",
+  "client": [960, 540],
+  "captureBackend": "wgc",
+  "captureFps": 50,
+  "intro": 0.87,
+  "start": [0.54, 0.63],
+  "steps": [
+    {"op":"click", "at":[0.866,0.433], "frame":[0.70,0.474], "zoom":1.48,
+     "expectChange":[0.06,0.25,0.57,0.77], "after":0.95},
+    {"op":"drag", "at":[0.783,0.748], "to":[0.909,0.748], "seconds":1.02,
+     "frame":[0.69,0.63], "zoom":1.39, "expectChange":[0.21,0.237,0.45,0.53], "after":1.35},
+    {"op":"key", "key":"ArrowRight", "hold":0.115, "expectChange":[0.06,0.25,0.57,0.77]}
+  ],
+  "outro": 1.9,
+  "edit": {
+    "size":[960,540], "fps":60,
+    "camera":{"curve":"spring","zoom":1.39,"hold":0.52,"in":0.76,"out":0.87},
+    "cursor":{"idle":1.12,"size":0.04},
+    "style":{"padding":0.065,"background":["#9cb4b6","#345967","#ecc194"]}
+  }
+}

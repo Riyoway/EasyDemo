@@ -1,0 +1,4 @@
+interface:
+  display_name: "EasyDemo"
+  short_description: "Capture polished Windows and web walkthroughs with smooth zooms"
+  default_prompt: "Use $easy-demo to record this app's main workflow and produce an MP4 with smooth zooms, deliberate cursor motion, and a clear final result."

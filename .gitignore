@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+takes/
+renders/
+build/
+*.mp4
+*.review.jpg
+*.report.json
+/before.png

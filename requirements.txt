@@ -1,0 +1,3 @@
+Pillow>=10.0
+# Only Web capture needs Playwright and its Chromium installation.
+playwright>=1.48

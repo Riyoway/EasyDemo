@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldwork · Project tasks</title>
+<style>
+*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:242px auto;background:#fdfdfb;
+color:#1d342f;font:16px/1.45 "Segoe UI",sans-serif;letter-spacing:-.02em}aside{padding:34px 20px;background:#112e2a;color:#c2d4ce;height:100vh;display:flex;flex-direction:column}
+strong{color:white;display:flex;align-items:center;font-size:25px;gap:12px;letter-spacing:-.05em;margin-left:11px}
+strong i{width:26px;height:27px;border-radius:15px 0 15px 0;background:repeating-linear-gradient(56deg,#c7f388 0 4px,transparent 4px 6px)}
+aside small{color:#86a7a0;font-weight:600;margin:50px 14px 15px}
+aside div{display:flex;align-items:center;gap:13px;padding:11px 14px;margin-bottom:4px}
+aside b{border-radius:4px;display:block;width:11px;height:11px;background:var(--c,#c3eb86)}
+.active{color:white;background:#295048;border-radius:9px}aside footer{margin-top:auto;padding:20px 14px 0;border-top:1px solid #345147;font-size:14px}
+main{max-width:1050px;width:100%;margin:0 auto;padding:34px 7%}
+nav{display:flex;align-items:center;gap:13px;color:#607570;font-size:15px}nav i{color:#b6c2bd}nav span{color:#203d34;font-weight:600}
+.avatar{background:#eae0ff;border-radius:50%;padding:8px;font:600 13px "Segoe UI",sans-serif;margin-left:auto;width:34px;text-align:center}
+section{height:172px;margin:35px 0 31px;background:#dcedc1;border-radius:18px;display:flex;align-items:center;padding:36px;position:relative;overflow:hidden}
+h1{font-size:40px;letter-spacing:-.055em;line-height:1.1;margin:0 0 20px}section small{font-size:15px}#progress{background:#ffffff8c;width:230px;height:6px;overflow:hidden;border-radius:9px;margin-top:10px}#progress div{height:100%;width:50%;transition:width .42s ease;background:#287052;border-radius:9px}
+svg{position:absolute;right:0;bottom:0;height:100%;max-width:54%;color:#618e5c}
+h2{font-size:22px;margin:0 0 16px;letter-spacing:-.04em}
+form{padding:7px;background:white;border:1px solid #ced7ce;display:flex;border-radius:12px;box-shadow:0 3px 8px #182b2410;transition:.18s;margin-bottom:14px}
+form:focus-within{border-color:#599764;box-shadow:0 0 0 4px #7ab17224}
+input,button{font:inherit;letter-spacing:inherit;border:0;background:none;color:inherit}
+input{min-width:0;flex:1;padding:0 12px;outline:none;font-size:17px}
+button{cursor:pointer}#add{padding:10px 20px;border-radius:8px;background:#1a493f;color:white;font-weight:600}#add:hover{background:#28735b}
+.row{border-bottom:1px solid #e4eae5;display:flex;align-items:center;padding:17px 0;gap:13px;min-height:63px}
+.row small{margin-left:auto;background:#f1ede5;color:#806343;padding:4px 11px;font-size:13px;border-radius:6px}
+.row button{border:1.6px solid #a8b9b0;width:22px;height:22px;border-radius:50%;padding:0;color:white;line-height:1;flex-shrink:0}
+.row button:hover{border-color:#34774e;background:#ecf7de}
+.row button.done{background:#287655;border-color:#287655}.done:after{content:"✓"}.done + span{color:#82988d;text-decoration:line-through}
+#latest:focus{outline:none}#latest~small{color:#416e4f;background:#eaf5dc}
+@media(max-width:830px){aside{display:none}body{display:block}main{padding:22px 6%}svg{opacity:.45}section>div{z-index:1}section{padding:24px;margin:22px 0}h1{font-size:32px}#add{padding:10px}}
+</style>
+<aside>
+<strong><i></i>Fieldwork</strong>
+<small>Workspace</small>
+<div>Inbox</div><div>My tasks</div><div>Calendar</div>
+<small>Projects</small>
+<div class="active"><b></b>Coastal film</div><div><b style="--c:#cbacf5"></b>Studio weekend</div><div><b style="--c:#ffb880"></b>Summer journal</div>
+<footer>Studio team</footer>
+</aside>
+<main>
+<nav>Projects <i>/</i> Coastal film <i>/</i> <span>Overview</span><span class="avatar">AL</span></nav>
+<section>
+<div><h1>Coastal film</h1><small id="status"></small><div id="progress"><div></div></div></div>
+<svg viewBox="0 0 440 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="316" cy="61" r="39" fill="#fffde6"/>
+<path d="M0 200Q102 30 253 92T480 22V200" fill="#b3d68b"/>
+<path d="M40 192Q108 89 215 117T464 45V192" fill="#79b187"/>
+<path d="M94 188Q170 165 225 124T440 98V183" fill="#43836d"/>
+<path d="M211 185Q323 128 353 145T455 127V190" fill="#255952"/>
+<path d="M176 42q10 -1 14 7q5 -9 14 -9M218 28q8 0 11 5q4 -7 10 -7" fill="none" stroke="#418164" stroke-width="2"/>
+</svg>
+</section>
+<h2>Production tasks</h2>
+<form><input id="task" placeholder="Add a task…" aria-label="Task name" autocomplete="off"><button id="add">Add task</button></form>
+<div id="rows"></div>
+</main>
+<script>
+const rows=document.querySelector('#rows'), field=document.querySelector('#task')
+function update(){
+ const total=rows.children.length, done=rows.querySelectorAll('.done').length
+ document.querySelector('#status').textContent=done+' of '+total+' tasks complete'
+ document.querySelector('#progress div').style.width=100*done/total+'%'
+}
+function row(label,tag,done=false,fresh=false){
+ const el=document.createElement('div')
+ el.className='row'
+ const check=document.createElement('button'), name=document.createElement('span'), team=document.createElement('small')
+ name.textContent=label
+ team.textContent=tag
+ check.classList.toggle('done',done)
+ check.setAttribute('aria-label','Toggle '+label)
+ check.onclick=()=>{check.classList.toggle('done');update()}
+ if(fresh){document.querySelector('#latest')?.removeAttribute('id');check.id='latest'}
+ el.append(check,name,team)
+ rows.prepend(el)
+ update()
+}
+row('Confirm locations','Planning',true)
+row('Prepare the shot list','Planning',true)
+row('Record ambient sound','Sound')
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ if(field.value.trim()){row(field.value.trim(),'Editing',false,true);field.value=''}
+}
+</script>
+</html>

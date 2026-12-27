@@ -1,0 +1,49 @@
+# Editing and verification
+
+## Load footage
+
+`render` resolves `source` from the directory containing `edit.json`. Give it a take's `frames.json` or an existing video file. Direct video imports default to hiding the synthetic cursor because a pointer may already be visible. When no click data is available, inspect the recording and add `focus` events where the UI actually changes. The renderer does not infer clicks from pixels.
+
+```json
+{
+  "source":"capture.mp4",
+  "size":[1920,1080], "fps":60, "trim":[0.5,9.5], "mute":false,
+  "events":[
+    {"t":2.2,"kind":"focus","x":0.76,"y":0.31,"zoom":1.65},
+    {"t":4.0,"kind":"focus","x":0.50,"y":0.53,"zoom":1.46,"until":5.35}
+  ],
+  "camera":{"zoom":1.78,"in":0.78,"hold":0.78,"out":0.88,"join":2.95},
+  "cursor":{"show":false},
+  "style":{"padding":0.069,"radius":0.021,"shadow":0.35,"blur":0.32,
+           "background":["#858bcb","#654f92","#f4c7b3"]}
+}
+```
+
+- `trim` is the source interval [start,end] in seconds. Event `t` and optional `until` use source time. List events in time order. Coordinates are fractions of the source dimensions. `focus` moves the camera, `move` moves the pointer, `click` presses, `up` releases, `drag` identifies the drag endpoint and `hide` hides the pointer. `departure` marks when a scripted move began. Set `mute` to true to remove audio.
+- `camera.in` controls the approach, `hold` allows reading time, and `out` controls the return. `join` groups nearby actions. The planner also merges intervals that would overlap. Zoom ranges from 1 to 4. Rapid actions share a wider frame. More distant targets get a pan that arrives with the pointer.
+- `cursor` supports `show`, `size` (0.036 of the shorter edge), `smooth` (0.042 seconds), `idle` (fade after 1.65 seconds, 0 to stay visible), `tilt` (up to 5 degrees), `ring` (click feedback, true) and `blur` (0–1 frame of shutter time, default 0.26). Drawing requires actual pointer positions.
+- `style.padding` is a fraction of the shorter output edge. `radius` is a fraction of the shorter source edge. `shadow` sets opacity. `blur` integrates camera motion over 0–1 frame of shutter time. `background` accepts one color or an array of three colors. A different aspect ratio adds space around the image. Set `padding` to 0 for a full-bleed presentation at the same aspect ratio.
+- `style.masks` contains fixed opaque rectangles such as `[[0.7,0.01,0.98,0.08]]`. Each uses normalized [left,top,right,bottom] before zoom. These masks cover fixed areas in the export. Moving content, audio and source frames still need separate privacy checks.
+
+## Direct the camera
+
+`camera.curve` defaults to `smooth` for a symmetric ease. Set it to `spring` for a faster approach with a damped finish. The camera settles without overshooting. The click has a small rebound.
+
+With `camera.follow` enabled, the camera can follow a deliberate hover between clicks while ignoring brief transits and typing. Set it to false to ignore hovers.
+
+A click's `frame` can shift the composition toward the result. For example, `{"t":1.9,"kind":"click","x":0.84,"y":0.4,"frame":[0.65,0.4],"zoom":1.7}` includes the UI to the left of the button. The camera can ease back to keep the hotspot visible.
+
+Supplying `shots` replaces automatic camera moves. An empty array gives a wide shot throughout. Manual shot times begin at **zero after trimming**. Include the approach and release in each interval. Use nonoverlapping shots. The camera clamps the center near edges.
+
+```json
+{"source":"capture.mp4","shots":[
+  {"start":0.8,"end":4.2,"x":0.72,"y":0.44,"zoom":1.8,"in":0.72,"out":0.85}
+]}
+```
+
+## Check the result
+
+1. Run `python -B scripts/demo.py render takes/01/edit.json -o demo.mp4`. A successful render replaces the named MP4 and its review files. Keep the source path distinct.
+2. Review `demo.review.jpg` for legibility, framing, action timing and private content. In `demo.report.json`, `marks` records output time, zoom and projected positions. `offscreen` lists missed attention points, `cursorOffscreenFrames` counts missed synthetic pointer frames and `firstCursorExit` gives the first exit time. `shots` counts camera intervals.
+3. For Windows takes the report includes `captureBackend`, `inputBackend` and `verifiedChanges`. The last field lists the times when a watched region changed. Confirm the actual result on the review sheet.
+4. Run `ffmpeg -v error -xerror -i demo.mp4 -f null -` to decode the finished file. If motion feels hurried, lengthen the approach or release and align the zoom on related actions. Widen the shot if the result is clipped. Add a `focus` event when the result appears elsewhere. If source frames are missing, try a smaller viewport or capture scale.

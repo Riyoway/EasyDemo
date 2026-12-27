@@ -1,0 +1,51 @@
+{
+  "skill_name": "easy-demo",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Record the Windows poster app as it switches to Blue hour and opens Preview. Ease in before each click and return to an overview of the finished poster. Deliver a 6–10 second silent 960×540 H.264 MP4 at 60 fps with a cursor and a contact sheet.",
+      "expected_output": "The orange landscape turns blue, then the editing panel disappears and the whole poster is visible.",
+      "files": [
+        "assets/PosterStudio.ps1"
+      ],
+      "assertions": [
+        "The silent H.264 video decodes at 960×540 and 60 fps for 6–10 seconds.",
+        "The review sheet shows distinct stages.",
+        "Pointer locations match the real controls in the Windows app.",
+        "Blue hour takes effect before Preview opens.",
+        "The camera anticipates the click and ends with the whole poster visible."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Record the local task board as you add Plan a trip and mark it complete. Keep the shot steady while typing and pull back for the final state. Deliver a 7–13 second silent 960×540 H.264 MP4 at 30 fps with a cursor and a contact sheet.",
+      "expected_output": "Plan a trip appears as a new row, then completes. The count reaches 3 of 4 and the final view includes the whole board.",
+      "files": [
+        "assets/board.html"
+      ],
+      "assertions": [
+        "The silent H.264 video decodes at 960×540 and 30 fps for 7–13 seconds.",
+        "The contact sheet shows different states.",
+        "The pointer is aligned with the browser controls.",
+        "The new task is completed and the count reads 3 of 4.",
+        "The framing holds during typing and returns to a wide view."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Record the Solstice hardware test at 960×540 and 60 fps. Select Indigo, drag the sun higher and use the right arrow to select Spruce. Confirm each result without moving my desktop mouse.",
+      "expected_output": "An MP4 of the Direct2D window and a take with three verified visual changes. The final artwork uses the Spruce palette and a higher sun.",
+      "files": [
+        "tests/gpu_fixture.cpp",
+        "assets/windows-gpu.json"
+      ],
+      "assertions": [
+        "The take reports wgc and messages as its two backends.",
+        "The result region changes after the click, drag and extended arrow key.",
+        "The MP4 decodes at 960×540 and 60 fps.",
+        "The output contains no offscreen clicks or cursor frames.",
+        "The final palette is Spruce and the sun height is above 75%."
+      ]
+    }
+  ]
+}
