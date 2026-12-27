@@ -1,7 +1,7 @@
 ---
 name: easy-demo
 description: Record real Windows desktop apps, GPU-rendered editors, custom controls and web apps, then produce an edited MP4 with smooth auto zoom, camera pans, cursor motion and click feedback. Use for product demos, screen recordings, feature walkthroughs, software tutorials, UI screencasts and requests to make an existing recording feel professionally edited. Use it even when the request only describes the steps to demonstrate or asks for a video of a workflow.
-compatibility: Python 3.10+, Pillow, FFmpeg with libx264 and ffprobe. Windows 10/11 for desktop capture. GPU capture requires a Windows FFmpeg build with gfxcapture and hwnd. Browser recording requires Playwright and Chromium.
+compatibility: Python 3.10+, Pillow, NumPy, FFmpeg with libx264 and ffprobe. Windows 10/11 for desktop capture. GPU capture requires a Windows FFmpeg build with gfxcapture and hwnd. Browser recording requires Playwright and Chromium.
 metadata:
   version: "0.0.1"
 ---
@@ -41,7 +41,9 @@ Follow [capture plans](references/plan.md). Use a fresh headless browser, actual
 
 Honor an explicit wallpaper, color or gradient first. Otherwise, check for `.easydemo/background.json` beside the plan. Reuse that selection for future takes. Keep plans for the same product together in one project directory.
 
-For a new project, visually compare the real opening screen with [Forest](assets/wallpapers/forest.jpg) and [Peaks](assets/wallpapers/peaks.jpg). Consider the product's tone, dominant hues, edge contrast and how much detail competes with the controls. Forest suits organic, warm or green interfaces. Peaks gives busy, blue or technical screens a quieter frame. Choose the better fit and put `"background":{"mode":"auto","choice":"peaks","lockPerProject":true,"blur":"auto","brightness":"auto"}` at the top of the plan, substituting your choice. If no preview is available, omit `choice` so the CLI analyzes the first frame locally. Review the opening and final wide shots and adjust if needed. Use [background settings](references/edit.md#project-backgrounds) for manual choices and repeatable exports.
+For a new project run `python -B $demo wallpapers`. Choose only from the registered local filenames. Compare the opening screen with candidate colors and choose an image that keeps the UI legible. Set `background.choice` to the selected filename in auto mode. Leave it unset to let the CLI match the opening frame. Keep blur and brightness automatic unless a specific look is requested.
+
+For animated contours or an empty gallery use `"background":{"mode":"topography","period":20}`. Check that the margins show some motion without distracting from the controls. See [background settings](references/edit.md#project-backgrounds) for examples.
 
 ## Record and edit
 

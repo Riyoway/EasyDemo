@@ -30,9 +30,9 @@ python -B scripts/demo.py render takes/board/edit.json --size 1920 1080 --fps 60
 
 ## Project backgrounds
 
-The agent picks a wallpaper for the first take based on the app's visual style. The standalone CLI can also choose locally from the opening frame. EasyDemo adjusts blur and brightness and saves the selection alongside the plan. Subsequent recordings in that directory share the same look. Each take stores its own settings for re-editing.
+Use `{"background":{"mode":"topography"}}` for animated contour lines. EasyDemo generates a continuous loop with adjustable colors, speed, line density and opacity. The GPU sample demonstrates this mode.
 
-Use a [custom image or fixed background](references/edit.md#project-backgrounds) to match a product's branding. The [bundled wallpaper terms](assets/wallpapers/README.md) cover the two included photographs.
+To use a local image collection, run `python -B scripts/demo.py wallpapers "path/to/wallpapers"` once. Run `python -B scripts/demo.py wallpapers` to list eligible filenames. Automatic selection uses the registered files, adjusts blur and brightness, and saves the choice per project. With an empty gallery, automatic selection uses animated topography. See [background controls](references/edit.md#project-backgrounds).
 
 ## Windows capture
 

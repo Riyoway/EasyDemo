@@ -41,10 +41,27 @@ Put this object at the top of a capture plan or video edit. The top-level settin
 ```
 
 - The project is the directory containing the plan or video edit. The first selection is stored in `.easydemo/background.json` there. Use a writable directory per product. Move the lock file aside to start a new selection. The bundled sample plans disable locking so they can run independently.
-- In auto mode the agent can provide a first choice of `forest` or `peaks` in the `choice` field. A saved selection takes priority. Without either, the CLI measures the opening frame's color, lightness and edge detail locally. Set `lockPerProject` to false to skip reading and writing the project lock.
-- For an override use `"background":{"mode":"fixed","image":"forest"}` or `"background":{"mode":"fixed","image":"media/studio.jpg","blur":10,"brightness":0.85}`. Paths resolve relative to the plan or edit. Use local still images you have permission to use. Fixed mode applies to this take and leaves the project choice available for later captures.
+- Register a directory with `python -B scripts/demo.py wallpapers "path/to/folder"`. The catalog at `~/.easydemo/wallpapers.json` stores filenames and color statistics. The selection includes only stills present at registration that still exist. Repeat registration to update the selection. Supported formats are JPEG, PNG and WebP.
+- In auto mode use `choice` to suggest a registered filename for the first take. A saved selection takes priority. Otherwise the CLI matches colors, brightness and detail. Set `lockPerProject` to false to skip the project lock. If a locked local file disappears, reset the selection before continuing.
+- Use `"background":{"mode":"fixed","image":"media/studio.jpg","blur":10,"brightness":0.85}` to supply your own local image. Paths resolve relative to the plan or edit. Fixed mode overrides the selection for that take.
 - Blur is a Gaussian radius from 0 to 100 at a 1080-pixel short edge. Brightness is a multiplier from 0.1 to 4. Use 0 and 1 respectively for the original appearance. Both settings accept `"auto"`. Explicit numbers override the saved corrections. Camera motion blur uses the separate `style.blur` setting.
 - Capture saves the resolved settings in `edit.json` under `style.background` and copies a custom image into the take. The export report records the wallpaper name and actual corrections. Preserve the take directory for rerenders.
+
+### Animated topography
+
+```json
+{
+  "background": {
+    "mode": "topography",
+    "colors": ["#08152b", "#175060", "#83d7cb"],
+    "period": 20,
+    "density": 1,
+    "opacity": 0.38
+  }
+}
+```
+
+The colors control the base, terrain tint and contour ink. A cycle lasts `period` seconds (1–300). Increase `density` (0.3–2) for closer lines and `opacity` (0–1) for stronger contrast. The terrain evolves in output time, including during pauses. Every fifth contour is heavier. Try `style.padding` near 0.09 so the animated margins remain visible. A color or gradient provides a stationary alternative.
 
 ## Direct the camera
 

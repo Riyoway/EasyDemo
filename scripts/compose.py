@@ -40,6 +40,7 @@ class Stage:
         self.base = base
         self.background = style.get("background", ["#858bcb", "#654f92", "#f4c7b3"])
         self.matte = None
+        self.terrain = None
         self.shadows = []
         self.blur = number(style.get("blur", .32), 0, 1, "blur")
         self.redactions = []
@@ -53,6 +54,9 @@ class Stage:
         self.mask = None
         d = min(src)
         radius = round(d * number(style.get("radius", .021 if pad else 0), 0, .2, "radius"))
+        margin = radius + 3
+        self.inset = (self.x + margin, self.y + margin,
+                      self.x + self.sw - margin, self.y + self.sh - margin)
         if radius or pad:
             mask = Image.new("L", (self.sw*2, self.sh*2))
             ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width-1, mask.height-1), 2*radius, fill=255)
@@ -69,26 +73,38 @@ class Stage:
     def project(self, x, y):
         return (self.x + x*self.sw)/self.size[0], (self.y + y*self.sh)/self.size[1]
 
-    def place(self, src):
-        if self.matte is None:
+    def place(self, src, seconds=0):
+        if self.matte is None and self.terrain is None:
             if isinstance(self.background, dict):
                 self.background = backgrounds.resolve(self.background, self.base, src)
-                self.matte = backgrounds.paint(self.size, self.background, self.base)
+                if self.background["mode"] == "topography":
+                    from topography import Topography
+                    self.terrain = Topography(self.size, self.background, self.inset)
+                else:
+                    self.matte = backgrounds.paint(self.size, self.background, self.base)
             else:
                 self.matte = backdrop(self.size, self.background)
-            for shadow in self.shadows:
-                self.matte.paste("#100e25", (0, 0, *self.size), shadow)
-            self.shadows.clear()
-        if src is not self.source:
+            if self.matte is not None:
+                self.shade(self.matte)
+                self.shadows.clear()
+        if src is not self.source or self.terrain is not None:
             if src.size != (self.sw, self.sh):
                 raise ValueError("Capture resolution changed")
             self.source = src
-            self.cached = self.matte.copy()
+            if self.terrain is not None:
+                self.cached = self.terrain.frame(seconds)
+                self.shade(self.cached)
+            else:
+                self.cached = self.matte.copy()
             self.cached.paste(src, (self.x, self.y), self.mask)
             draw = ImageDraw.Draw(self.cached)
             for l, t, r, b in self.redactions:
                 draw.rectangle((l+self.x, t+self.y, r+self.x, b+self.y), fill="#252833")
             self.key = None
+
+    def shade(self, image):
+        for shadow in self.shadows:
+            image.paste("#100e25", (0, 0, *self.size), shadow)
 
     def sample(self, p):
         w, h = self.size

@@ -10,7 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from backgrounds import paint, resolve
+from backgrounds import catalog, paint, register, resolve
 from capture import capture, read, write
 from compose import Stage
 
@@ -20,18 +20,46 @@ class BackgroundTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name)
+        config = patch("backgrounds.CATALOG", self.base/"wallpapers.json")
+        config.start()
+        self.addCleanup(config.stop)
         self.light = Image.new("RGB", (200, 120), "#fffaf2")
         self.dark = Image.new("RGB", (200, 120), "#152538")
+        self.gallery = self.base/"gallery"
+        self.gallery.mkdir()
+        Image.new("RGB", (200,120), "#565656").save(self.gallery/"slate.png")
+        Image.new("RGB", (200,120), "#909090").save(self.gallery/"mist.png")
+        register(self.gallery)
 
     def test_project_lock_overrides_later_choices_and_survives_fixed_override(self):
-        first = resolve({"choice": "peaks", "blur": 9}, self.base, self.light)
-        self.assertEqual(first["image"], "peaks")
+        first = resolve({"choice": "slate.png", "blur": 9}, self.base, self.light)
+        self.assertEqual(first["image"], "slate.png")
         self.assertEqual(first["blur"], 9)
-        self.assertEqual(resolve({"choice":"forest"}, self.base, self.dark), first)
-        fixed = resolve({"mode":"fixed","image":"forest"}, self.base, self.dark)
-        self.assertEqual(fixed["image"], "forest")
+        self.assertEqual(resolve({"choice":"mist.png"}, self.base, self.dark), first)
+        fixed = resolve({"mode":"fixed","image":"mist.png"}, self.base, self.dark)
+        self.assertEqual(fixed["image"], "mist.png")
         self.assertEqual(resolve({}, self.base, self.dark), first)
         self.assertEqual(read(self.base/".easydemo/background.json"), first)
+
+    def test_catalog_requires_refresh_for_additions_and_skips_removed_files(self):
+        self.light.save(self.gallery/"new.jpg")
+        (self.gallery/"slate.png").unlink()
+        self.assertEqual(list(catalog()), ["mist.png"])
+        register(self.gallery)
+        self.assertEqual(set(catalog()), {"mist.png","new.jpg"})
+
+    def test_topography_animates_on_static_source_and_loops(self):
+        with patch("backgrounds.CATALOG", self.base/"absent.json"):
+            recipe = resolve({}, self.base, self.light)
+        self.assertEqual(recipe["mode"], "topography")
+        stage = Stage(self.light.size, (320,180), {"background":recipe, "padding":.12})
+        stage.place(self.light, 0)
+        first = stage.cached.tobytes()
+        stage.place(self.light, 3.5)
+        self.assertNotEqual(first,stage.cached.tobytes())
+        self.assertEqual(stage.cached.getpixel((100,70)),self.light.getpixel((0,0)))
+        stage.place(self.light, recipe["period"])
+        self.assertEqual(first,stage.cached.tobytes())
 
     def test_unlocked_local_matching_and_independent_projects(self):
         opts = {"mode":"auto","lockPerProject":False}

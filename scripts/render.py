@@ -186,7 +186,7 @@ def render(edit, output, size=None, fps=None):
             sink = stack.enter_context(encoder(target, size, fps, audio, start, length))
             for i in range(count):
                 t = i/fps
-                stage.place(stream.get(t + start))
+                stage.place(stream.get(t + start), t)
                 im = stage.expose(camera, t, fps)
                 if draw:
                     # Cursor uses source time, camera uses trimmed time.
@@ -206,7 +206,9 @@ def render(edit, output, size=None, fps=None):
                       cursorOffscreenFrames=len(outside), firstCursorExit=outside[0] if outside else None,
                       frames=count)
         if isinstance(stage.background, dict):
-            result["background"] = dict(stage.background, image=Path(stage.background["image"]).name)
+            result["background"] = stage.background.copy()
+            if "image" in stage.background:
+                result["background"]["image"] = Path(stage.background["image"]).name
         if take and "captureBackend" in info:
             result["captureBackend"] = info["captureBackend"]
             result["inputBackend"] = info["inputBackend"]

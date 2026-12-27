@@ -4,7 +4,7 @@ Run examples from the EasyDemo directory. Set `$demo = (Resolve-Path ./scripts/d
 
 ## Dependencies
 
-Use Python 3.10 or newer, Pillow, FFmpeg with the libx264 encoder and ffprobe. Put FFmpeg and ffprobe on PATH. Only browser recording requires Playwright and its Chromium installation. GPU recording requires a Windows FFmpeg build whose `gfxcapture` filter accepts an explicit `hwnd`.
+Use Python 3.10 or newer, Pillow, NumPy, FFmpeg with the libx264 encoder and ffprobe. Put FFmpeg and ffprobe on PATH. Only browser recording requires Playwright and its Chromium installation. GPU recording requires a Windows FFmpeg build whose `gfxcapture` filter accepts an explicit `hwnd`.
 
 ```sh
 python -B scripts/demo.py doctor
@@ -15,7 +15,7 @@ The check detects executables, modules and FFmpeg features. Verify the selected 
 ```powershell
 python -m venv .venv
 $py = ".\.venv\Scripts\python.exe"
-& $py -m pip install "Pillow>=10"
+& $py -m pip install "Pillow>=10" "numpy>=1.24"
 # Add the following for browser capture.
 & $py -m pip install -r requirements.txt
 & $py -m playwright install chromium

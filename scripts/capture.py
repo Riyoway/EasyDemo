@@ -404,7 +404,7 @@ def capture(plan, folder, foreground=False, backend=None):
     try:
         with Image.open(folder / manifest["frames"][0][1]) as frame:
             background = backgrounds.resolve(options, plan.parent, frame)
-        if isinstance(background, dict) and background["image"] not in backgrounds.BUNDLED:
+        if isinstance(background, dict) and background["mode"] == "fixed":
             source = backgrounds.image_path(background["image"], plan.parent)
             snapshot = folder / ("wallpaper" + source.suffix)
             shutil.copyfile(source, snapshot)

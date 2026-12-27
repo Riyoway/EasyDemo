@@ -17,10 +17,10 @@ def doctor():
         path = shutil.which(name)
         print(name, path or "missing")
         ok &= path is not None
-    for mod in ("PIL", "playwright"):
+    for mod in ("PIL", "numpy", "playwright"):
         exists = importlib.util.find_spec(mod) is not None
         print(mod, "available" if exists else "missing", "(Web only)" if mod == "playwright" else "")
-        if mod == "PIL":
+        if mod != "playwright":
             ok &= exists
     if shutil.which("ffmpeg"):
         result = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True)
@@ -41,6 +41,8 @@ def main():
     parser.add_argument("--version", action="version", version=f"EasyDemo {version}")
     cmd = parser.add_subparsers(dest="command", required=True)
     cmd.add_parser("doctor", help="check dependencies")
+    gallery = cmd.add_parser("wallpapers", help="register or list the local still image selection")
+    gallery.add_argument("directory", type=Path, nargs="?")
     listing = cmd.add_parser("windows", help="list visible top-level windows locally")
     listing.add_argument("--include-untitled", action="store_true", help="include titleless windows")
     win = cmd.add_parser("inspect", help="check one Windows client area before a take")
@@ -68,6 +70,12 @@ def main():
     args = parser.parse_args()
     if args.command == "doctor":
         return doctor()
+    if args.command == "wallpapers":
+        import backgrounds
+        if args.directory:
+            backgrounds.register(args.directory)
+        print(json.dumps(list(backgrounds.catalog()), ensure_ascii=False, indent=2))
+        return 0
     if args.command in ("windows", "inspect"):
         if sys.platform != "win32":
             raise ValueError("Use Windows to capture a desktop app")

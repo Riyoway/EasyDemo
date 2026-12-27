@@ -13,7 +13,7 @@
   "edit": {
     "size": [1280, 720], "fps": 60,
     "camera": {"zoom": 1.79, "hold": 0.72, "join": 3.15},
-    "style": {"background": {"mode": "auto", "choice": "forest", "lockPerProject": false}},
+    "style": {"background": {"mode": "auto", "lockPerProject": false}},
     "cursor": {"idle": 1.4}
   }
 }

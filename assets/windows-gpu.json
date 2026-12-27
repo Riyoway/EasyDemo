@@ -18,6 +18,6 @@
     "size":[960,540], "fps":60,
     "camera":{"curve":"spring","zoom":1.32,"hold":0.52,"in":0.76,"out":0.87},
     "cursor":{"idle":1.12,"size":0.04},
-    "style":{"padding":0.065,"background":{"mode":"auto","choice":"peaks","lockPerProject":false}}
+    "style":{"padding":0.095,"background":{"mode":"topography","period":16,"density":1.15,"opacity":0.48}}
   }
 }
