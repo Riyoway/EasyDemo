@@ -4,38 +4,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fieldwork · Project tasks</title>
 <style>
-*{box-sizing:border-box}body{margin:0;display:grid;grid-template-columns:242px auto;background:#fdfdfb;
-color:#1d342f;font:16px/1.45 "Segoe UI",sans-serif;letter-spacing:-.02em}aside{padding:34px 20px;background:#112e2a;color:#c2d4ce;height:100vh;display:flex;flex-direction:column}
-strong{color:white;display:flex;align-items:center;font-size:25px;gap:12px;letter-spacing:-.05em;margin-left:11px}
-strong i{width:26px;height:27px;border-radius:15px 0 15px 0;background:repeating-linear-gradient(56deg,#c7f388 0 4px,transparent 4px 6px)}
-aside small{color:#86a7a0;font-weight:600;margin:50px 14px 15px}
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-columns:242px auto;background:#15171b;color:#f2f4f6;
+  font:16px/1.45 "Segoe UI",sans-serif;letter-spacing:-.015em;color-scheme:dark}
+aside{padding:34px 20px;background:#0e1013;border-right:1px solid #282c31;color:#c0c6cd;
+  height:100vh;display:flex;flex-direction:column}
+strong{color:white;display:flex;align-items:center;font-size:24px;gap:12px;letter-spacing:-.05em;margin-left:11px}
+strong i{width:26px;height:27px;border-radius:15px 0 15px 0;background:repeating-linear-gradient(56deg,#a1f2ce 0 4px,transparent 4px 6px)}
+aside small{color:#8e969f;font-weight:600;margin:50px 14px 15px}
 aside div{display:flex;align-items:center;gap:13px;padding:11px 14px;margin-bottom:4px}
-aside b{border-radius:4px;display:block;width:11px;height:11px;background:var(--c,#c3eb86)}
-.active{color:white;background:#295048;border-radius:9px}aside footer{margin-top:auto;padding:20px 14px 0;border-top:1px solid #345147;font-size:14px}
+aside svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+aside b{border-radius:4px;display:block;width:11px;height:11px;background:var(--c,#8ee9bf)}
+.active{color:#c3ffe7;background:#1b3530;border-radius:9px}
+aside footer{margin-top:auto;padding:20px 14px 0;border-top:1px solid #282b32;font-size:14px}
 main{max-width:1050px;width:100%;margin:0 auto;padding:34px 7%}
-nav{display:flex;align-items:center;gap:13px;color:#607570;font-size:15px}nav i{color:#b6c2bd}nav span{color:#203d34;font-weight:600}
-.avatar{background:#eae0ff;border-radius:50%;padding:8px;font:600 13px "Segoe UI",sans-serif;margin-left:auto;width:34px;text-align:center}
-section{height:172px;margin:35px 0 31px;background:#dcedc1;border-radius:18px;display:flex;align-items:center;padding:36px;position:relative;overflow:hidden}
-h1{font-size:40px;letter-spacing:-.055em;line-height:1.1;margin:0 0 20px}section small{font-size:15px}#progress{background:#ffffff8c;width:230px;height:6px;overflow:hidden;border-radius:9px;margin-top:10px}#progress div{height:100%;width:50%;transition:width .42s ease;background:#287052;border-radius:9px}
-svg{position:absolute;right:0;bottom:0;height:100%;max-width:54%;color:#618e5c}
+nav{display:flex;align-items:center;gap:13px;color:#a3abb7;font-size:15px}
+nav i{color:#606772}nav span{color:#f0f4f6;font-weight:600}
+.avatar{background:#33324c;color:#e6deff;border-radius:50%;padding:8px;font:600 13px "Segoe UI",sans-serif;margin-left:auto;width:34px;text-align:center}
+section{height:172px;margin:35px 0 31px;background:linear-gradient(115deg,#103331,#1f514d 51%,#217173);
+  border-radius:16px;display:flex;align-items:center;padding:36px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff16}
+h1{font-size:40px;letter-spacing:-.055em;line-height:1.1;margin:0 0 20px}
+section small{font-size:15px;color:#d5ede7}
+#progress{background:#ffffff2a;width:230px;height:6px;overflow:hidden;border-radius:9px;margin-top:10px}
+#progress div{height:100%;width:50%;transition:width .42s ease;background:#a1f2ce;border-radius:9px}
+section svg{position:absolute;right:0;bottom:0;height:100%;max-width:54%}
 h2{font-size:22px;margin:0 0 16px;letter-spacing:-.04em}
-form{padding:7px;background:white;border:1px solid #ced7ce;display:flex;border-radius:12px;box-shadow:0 3px 8px #182b2410;transition:.18s;margin-bottom:14px}
-form:focus-within{border-color:#599764;box-shadow:0 0 0 4px #7ab17224}
+form{padding:7px;background:#1e2127;border:1px solid #41464f;display:flex;border-radius:12px;transition:.18s;margin-bottom:14px}
+form:focus-within{border-color:#7ddaaf;box-shadow:0 0 0 4px #9af8cd12}
 input,button{font:inherit;letter-spacing:inherit;border:0;background:none;color:inherit}
-input{min-width:0;flex:1;padding:0 12px;outline:none;font-size:17px}
-button{cursor:pointer}#add{padding:10px 20px;border-radius:8px;background:#1a493f;color:white;font-weight:600}#add:hover{background:#28735b}
-.row{border-bottom:1px solid #e4eae5;display:flex;align-items:center;padding:17px 0;gap:13px;min-height:63px}
-.row small{margin-left:auto;background:#f1ede5;color:#806343;padding:4px 11px;font-size:13px;border-radius:6px}
-.row button{border:1.6px solid #a8b9b0;width:22px;height:22px;border-radius:50%;padding:0;color:white;line-height:1;flex-shrink:0}
-.row button:hover{border-color:#34774e;background:#ecf7de}
-.row button.done{background:#287655;border-color:#287655}.done:after{content:"✓"}.done + span{color:#82988d;text-decoration:line-through}
-#latest:focus{outline:none}#latest~small{color:#416e4f;background:#eaf5dc}
+input{min-width:0;flex:1;padding:0 12px;outline:none;font-size:17px}input::placeholder{color:#9ca5b3}
+button{cursor:pointer}
+#add{padding:10px 20px;border-radius:8px;background:#a1f2ce;color:#103929;font-weight:600}
+#add:hover{background:#cdfce5}
+.row{border-bottom:1px solid #30333a;display:flex;align-items:center;padding:17px 0;gap:13px;min-height:63px}
+.row small{margin-left:auto;background:#302c41;color:#d2c6f9;padding:4px 11px;font-size:13px;border-radius:6px}
+.row small[data-team="Sound"]{color:#ffca93;background:#382c24}
+.row button{border:1.6px solid #788491;width:22px;height:22px;border-radius:50%;padding:0;color:#11372b;line-height:1;flex-shrink:0}
+.row button:hover{border-color:#a1f2ce;background:#284738}
+.row button.done{background:#8ee9bf;border-color:#8ee9bf}
+.done:after{content:"✓"}.done + span{color:#989fa9;text-decoration:line-through}
+#latest~small{color:#a1f2ce;background:#1b3730}
 @media(max-width:830px){aside{display:none}body{display:block}main{padding:22px 6%}svg{opacity:.45}section>div{z-index:1}section{padding:24px;margin:22px 0}h1{font-size:32px}#add{padding:10px}}
 </style>
 <aside>
 <strong><i></i>Fieldwork</strong>
 <small>Workspace</small>
-<div>Inbox</div><div>My tasks</div><div>Calendar</div>
+<div><svg viewBox="0 0 20 20"><path d="M2 11l3-7h10l3 7v5H2zM2 11h5l1 2h4l1-2h5"/></svg>Inbox</div>
+<div><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M6 10l3 3 5-6"/></svg>My tasks</div>
+<div><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M6 2v4m8-4v4M2 9h16"/></svg>Calendar</div>
 <small>Projects</small>
 <div class="active"><b></b>Coastal film</div><div><b style="--c:#cbacf5"></b>Studio weekend</div><div><b style="--c:#ffb880"></b>Summer journal</div>
 <footer>Studio team</footer>
@@ -45,12 +61,12 @@ button{cursor:pointer}#add{padding:10px 20px;border-radius:8px;background:#1a493
 <section>
 <div><h1>Coastal film</h1><small id="status"></small><div id="progress"><div></div></div></div>
 <svg viewBox="0 0 440 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-<circle cx="316" cy="61" r="39" fill="#fffde6"/>
-<path d="M0 200Q102 30 253 92T480 22V200" fill="#b3d68b"/>
-<path d="M40 192Q108 89 215 117T464 45V192" fill="#79b187"/>
-<path d="M94 188Q170 165 225 124T440 98V183" fill="#43836d"/>
-<path d="M211 185Q323 128 353 145T455 127V190" fill="#255952"/>
-<path d="M176 42q10 -1 14 7q5 -9 14 -9M218 28q8 0 11 5q4 -7 10 -7" fill="none" stroke="#418164" stroke-width="2"/>
+<circle cx="316" cy="61" r="39" fill="#fff6d1"/>
+<path d="M0 200Q102 30 253 92T480 22V200" fill="#56978c"/>
+<path d="M40 192Q108 89 215 117T464 45V192" fill="#317272"/>
+<path d="M94 188Q170 165 225 124T440 98V183" fill="#1b515c"/>
+<path d="M211 185Q323 128 353 145T455 127V190" fill="#122f3e"/>
+<path d="M176 42q10 -1 14 7q5 -9 14 -9M218 28q8 0 11 5q4 -7 10 -7" fill="none" stroke="#98dbc3" stroke-width="2"/>
 </svg>
 </section>
 <h2>Production tasks</h2>
@@ -70,6 +86,7 @@ function row(label,tag,done=false,fresh=false){
  const check=document.createElement('button'), name=document.createElement('span'), team=document.createElement('small')
  name.textContent=label
  team.textContent=tag
+ team.dataset.team=tag
  check.classList.toggle('done',done)
  check.setAttribute('aria-label','Toggle '+label)
  check.onclick=()=>{check.classList.toggle('done');update()}

@@ -1,5 +1,5 @@
 {
-  "kind": "web", "url": "board.html", "viewport": [1280, 720], "scale": 1.5,
+  "kind": "web", "url": "board.html", "colorScheme": "dark", "viewport": [1280, 720], "scale": 1.5,
   "ready": "#task", "start": [0.41, 0.56],
   "steps": [
     {"op": "click", "selector": "#task", "frame": [0.517, 0.46], "after": 0.16},

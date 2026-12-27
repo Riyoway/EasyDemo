@@ -39,11 +39,13 @@ Follow [capture plans](references/plan.md). Use a fresh headless browser, actual
 
 ## Choose the project background
 
+Pair a dark background with a dark tool. Before recording, check the actual toolbar and side panels. For a dark backdrop, choose the app's native dark theme in the demo session, or set `"colorScheme":"dark"` for a web app that follows the browser preference. If the app only has a light interface, choose a light backdrop when the user allows it. Match the interface surrounding the content, even when the artwork itself is bright. Keep the app's controls and artwork faithful to the original.
+
 Honor an explicit wallpaper, color or gradient first. Otherwise, check for `.easydemo/background.json` beside the plan. Reuse that selection for future takes. Keep plans for the same product together in one project directory.
 
 For a new project run `python -B $demo wallpapers`. Choose only from the registered local filenames. Compare the opening screen with candidate colors and choose an image that keeps the UI legible. Set `background.choice` to the selected filename in auto mode. Leave it unset to let the CLI match the opening frame. Keep blur and brightness automatic unless a specific look is requested.
 
-For animated contours or an empty gallery use `"background":{"mode":"topography","theme":"dark"}`. Keep enough padding to see the contours respond to recorded pointer movement and clicks. Check the first two seconds and the first click. Use `"reducedMotion":true` for a still map. See [background settings](references/edit.md#project-backgrounds) for examples.
+For animated contours or an empty gallery use `"background":{"mode":"topography"}`. The theme follows the opening interface. Keep enough padding to see the contours respond to recorded pointer movement and clicks. Check the first two seconds and the first click. Use `"reducedMotion":true` for a still map. See [background settings](references/edit.md#project-backgrounds) for examples.
 
 ## Record and edit
 

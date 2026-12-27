@@ -33,8 +33,8 @@
     },
     {
       "id": 3,
-      "prompt": "Record the Solstice hardware test at 960×540 and 60 fps. Select Indigo, drag the sun higher and use the right arrow to select Spruce. Confirm each result without moving my desktop mouse.",
-      "expected_output": "An MP4 of the Direct2D window and a take with three verified visual changes. The final artwork uses the Spruce palette and a higher sun.",
+      "prompt": "Record Solstice at 1440×810 and 60 fps with a dark tool and matching topography background. Select Indigo, drag the sun higher, use the right arrow to select Spruce and open Preview. Confirm each result without moving my desktop mouse.",
+      "expected_output": "An MP4 of the dark Direct2D editor and a take with four verified visual changes. The final preview shows the Spruce landscape with a higher sun.",
       "files": [
         "tests/gpu_fixture.cpp",
         "assets/windows-gpu.json"
@@ -42,9 +42,9 @@
       "assertions": [
         "The take reports wgc and messages as its two backends.",
         "The result region changes after the click, drag and extended arrow key.",
-        "The MP4 decodes at 960×540 and 60 fps.",
+        "The MP4 decodes at 1440×810 and 60 fps.",
         "The output contains no offscreen clicks or cursor frames.",
-        "The final palette is Spruce and the sun height is above 75%."
+        "The dark editor sits on dark contours, and Preview shows the Spruce landscape with sun height above 75%."
       ]
     }
   ]

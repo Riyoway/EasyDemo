@@ -89,10 +89,10 @@ The included fixture draws a single custom surface with a hardware-only Direct2D
 
 ```powershell
 New-Item -ItemType Directory -Force .\build | Out-Null
-cl.exe /nologo /std:c++17 /EHsc /DUNICODE /D_UNICODE tests\gpu_fixture.cpp /Fo:build\gpu_fixture.obj /Fe:build\gpu_fixture.exe /link /SUBSYSTEM:WINDOWS
+cl.exe /nologo /std:c++17 /EHsc /O2 /DUNICODE /D_UNICODE tests\gpu_fixture.cpp /Fo:build\gpu_fixture.obj /Fe:build\gpu_fixture.exe /link /SUBSYSTEM:WINDOWS
 Start-Process -FilePath .\build\gpu_fixture.exe -WindowStyle Hidden
 Start-Sleep -Seconds 1
 python -B scripts/demo.py make assets/windows-gpu.json --take takes/gpu -o renders/gpu.mp4
 ```
 
-The fixture closes after 60 seconds. Run only one copy at a time. Expect the palette to change from Apricot to Indigo, the sun to rise as the slider moves and ArrowRight to select Spruce. Check for three successful entries in `takes/gpu/frames.json`. Since the fixture is intentionally non-activating, use the message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.
+The fixture closes after 60 seconds. Run only one copy at a time. Expect the palette to change from Apricot to Indigo, the sun to rise as the slider moves and ArrowRight to select Spruce. Preview then expands the finished landscape. Check for four successful entries in `takes/gpu/frames.json`. Since the fixture is intentionally non-activating, use the message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.

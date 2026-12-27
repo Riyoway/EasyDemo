@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
-from PIL import Image, ImageEnhance, ImageFilter, ImageOps, ImageStat
+from PIL import Image, ImageColor, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 from motion import clamp, number
 
@@ -103,20 +103,52 @@ def load_lock(path):
 def analyze(frame):
     small = frame.convert("RGB").resize((64, 40))
     gray = small.convert("L")
-    light = ImageStat.Stat(gray).mean[0] / 255
+    # Toolbars and side panels describe the app's theme better than a photo
+    # or canvas in the middle of its window.
+    border = Image.new("L", small.size, 255)
+    border.paste(0, (6, 5, 58, 35))
+    light = ImageStat.Stat(gray, border).median[0] / 255
     rgb = ImageStat.Stat(small).mean
     detail = ImageStat.Stat(gray.filter(ImageFilter.FIND_EDGES).crop((1, 1, 63, 39))).mean[0]
     return rgb, light, detail
 
 
+def preferred_scheme(options, base):
+    """Resolve a known backdrop before loading a browser's CSS."""
+    if isinstance(options, dict):
+        mode = options.get("mode", "auto")
+        lock = base / ".easydemo" / "background.json"
+        if mode == "auto" and options.get("lockPerProject", True) and lock.exists():
+            options = load_lock(lock)
+        if options.get("mode") == "topography":
+            if "colors" not in options:
+                return options.get("theme")
+            options = options["colors"][:2]
+        else:
+            name = options.get("image") or options.get("choice")
+            if not name or was_bundled(options):
+                return None
+            with Image.open(image_path(name, base)) as image:
+                image.thumbnail((96, 64))
+                light = ImageStat.Stat(image.convert("L")).mean[0] / 255
+            brightness = options.get("brightness", "auto")
+            if brightness != "auto":
+                light *= brightness
+            return "dark" if light < .45 else "light"
+    colors = [options] if isinstance(options, str) else options
+    light = sum(ImageColor.getcolor(c, "L") for c in colors) / (len(colors) * 255)
+    return "dark" if light < .45 else "light"
+
+
 def choose(images, rgb, light, detail):
-    # Match color casts while keeping separation between the UI and its margins.
-    target = 145 if light < .45 else 89
+    # First match the UI theme, then its color cast and visual density.
+    target = 62 if light < .45 else 180
     def score(name):
         sample = images[name]["rgb"]
-        level = sum(sample)/3
+        level = sum(c*w for c,w in zip(sample, (.299,.587,.114)))
         cast = sum(abs((a-sum(rgb)/3) - (b-level)) for a,b in zip(rgb,sample))/3
-        return abs(level-target) + cast + images[name]["contrast"] * min(detail/130, .6)
+        mismatch = (level < 115) != (light < .45)
+        return 400*mismatch + abs(level-target) + cast + images[name]["contrast"] * min(detail/130, .6)
     return min(images, key=score)
 
 
@@ -145,6 +177,8 @@ def resolve(options, base, frame):
     validate(options, base)
     if options.get("mode") == "topography" or was_bundled(options):
         from topography import settings
+        if "theme" not in options and "colors" not in options:
+            options = dict(options, theme="dark" if analyze(frame)[1] < .45 else "light")
         return settings(options)
     auto = options.get("mode", "auto") == "auto"
     lock = base / ".easydemo" / "background.json"
@@ -162,7 +196,7 @@ def resolve(options, base, frame):
             images = catalog()
             if not images:
                 from topography import settings
-                fallback = settings({})
+                fallback = settings({"theme":"dark" if light < .45 else "light"})
                 return remember(lock, fallback) if locked else fallback
             name = options.get("choice") or choose(images, rgb, light, detail)
         else:
@@ -171,7 +205,7 @@ def resolve(options, base, frame):
         with Image.open(path) as im:
             sample = im.convert("L").resize((64, 40))
         level = ImageStat.Stat(sample).mean[0] / 255
-        target = .54 if light < .45 else .38
+        target = .23 if light < .45 else .72
         brightness = round(clamp(target / max(level, .03), .45, 2.2), 3)
         blur = round(clamp(5 + detail * .15, 5, 26), 2)
         recipe = dict(mode="fixed", image=name, blur=blur, brightness=brightness)

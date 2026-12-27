@@ -10,7 +10,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
-from backgrounds import catalog, paint, register, resolve
+from backgrounds import catalog, paint, preferred_scheme, register, resolve
 from capture import capture, read, write
 from compose import Stage
 from motion import Pointer
@@ -69,11 +69,29 @@ class BackgroundTests(unittest.TestCase):
         light = resolve(opts, self.base, self.light)
         dark = resolve(opts, self.base, self.dark)
         self.assertFalse((self.base/".easydemo").exists())
-        self.assertNotEqual(light["image"], dark["image"])
+        self.assertEqual(light["image"], "mist.png")
+        self.assertEqual(dark["image"], "slate.png")
         self.assertNotEqual(light["brightness"], dark["brightness"])
         self.assertEqual(resolve({}, self.base, self.light), light)
         self.assertEqual(resolve({}, self.base/"other", self.dark), dark)
         self.assertEqual(resolve(opts, self.base, self.dark), dark)
+
+    def test_theme_follows_toolbars_even_with_bright_artwork(self):
+        app = self.dark.copy()
+        app.paste("white", (16,14,184,106))
+        self.assertEqual(resolve({}, self.base, app)["image"], "slate.png")
+        topo = {"mode":"topography"}
+        self.assertEqual(resolve(topo, self.base, app)["theme"], "dark")
+        self.assertEqual(resolve(topo, self.base, self.light)["theme"], "light")
+        self.assertEqual(resolve(dict(topo, theme="dark"), self.base, self.light)["theme"], "dark")
+
+    def test_web_preference_uses_the_final_background(self):
+        self.assertIsNone(preferred_scheme({"mode":"auto"},self.base))
+        self.assertEqual(preferred_scheme({"mode":"topography","theme":"dark"},self.base),"dark")
+        self.assertEqual(preferred_scheme(["#ddd","#fff","#ccc"],self.base),"light")
+        resolve({"choice":"mist.png","brightness":.4},self.base,self.light)
+        self.assertEqual(preferred_scheme({"mode":"auto"},self.base),"dark")
+        self.assertEqual(preferred_scheme({"mode":"fixed","image":"mist.png"},self.base),"light")
 
     def test_topography_uses_trimmed_click_time_and_wave_expires(self):
         track = Pointer([dict(kind="click", t=2, x=.5, y=.5),

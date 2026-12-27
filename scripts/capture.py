@@ -43,6 +43,8 @@ class Web:
             device_scale_factor=number(spec.get("scale", 1.5), 1, 3, "scale"),
             accept_downloads=False)
         page.set_default_timeout(8000)
+        if spec.get("colorScheme"):
+            page.emulate_media(color_scheme=spec["colorScheme"])
         url = spec["url"]
         if not url.startswith(("https://", "http://", "file://")):
             url = (folder / url).resolve().as_uri()
@@ -296,6 +298,8 @@ class Recorder:
 
 def validate_plan(spec, foreground=False):
     win = spec["kind"] == "windows"
+    if "colorScheme" in spec and (win or spec["colorScheme"] not in ("dark", "light")):
+        raise ValueError("colorScheme requires a web plan with dark or light")
     if not win and spec["kind"] != "web":
         raise ValueError("kind must be windows or web")
     if not win and (foreground or "captureBackend" in spec):
@@ -385,6 +389,8 @@ def capture(plan, folder, foreground=False, backend=None):
             device = stack.enter_context(closing(Window(spec, foreground=foreground)))
             print(f"Windows capture: {device.backend}, input: {device.input_backend}", flush=True)
         else:
+            if "colorScheme" not in spec:
+                spec["colorScheme"] = backgrounds.preferred_scheme(options, plan.parent)
             device = Web(spec, plan.parent, stack)
         (folder / "frames").mkdir(parents=True)
         worker = stack.enter_context(ThreadPoolExecutor(max_workers=2 if win else 1))

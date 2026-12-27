@@ -19,6 +19,10 @@
 
 Web capture uses a fresh Chromium page. Set `url` to an HTTP(S) URL or local HTML path. `viewport` uses CSS pixels. `scale` ranges from 1 to 3. Larger captures may take longer. `ready` waits for an element before recording. The session starts without the user's cookies or saved logins. Keep the workflow on one page.
 
+### Browser theme
+
+Set `"colorScheme":"dark"` or `"colorScheme":"light"` at the top of the web plan to control the browser's color preference. When omitted, EasyDemo infers the preference from a selected wallpaper, project lock, solid color, gradient or explicit topography theme. Apps with their own theme selector may need a separate in-app selection. Verify the opening screen before recording.
+
 ## Actions
 
 Times are seconds. Points are [x,y] fractions of the source image from the upper left to the lower right. `start` sets the initial cursor position. `intro` and `outro` set the time before and after the steps. `captureFps` limits source sampling to 1–60 Hz and defaults to 40 on Windows or 24 in the browser. The actual rate depends on the app and available resources. Camera and cursor motion are evaluated separately at the output frame rate.

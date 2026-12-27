@@ -15,8 +15,8 @@ using System.Windows.Forms;
 public sealed class PosterStudio : Form {
     [DllImport("user32.dll")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr context);
     const int X0 = -20000, Y0 = -20000, W = 1280, H = 720;
-    const int Ink = 0x202A2A, Muted = 0x667170, Accent = 0x07685E, Edge = 0xE1E5E3;
-    const int White = 0xFFFFFF, Paper = 0xFFFBEF;
+    const int Ink = 0xF4F4FA, Muted = 0xAAA9BB, Accent = 0xC6B6FF, Edge = 0x393844;
+    const int Panel = 0x1C1B23, Paper = 0xFFFBEF;
     const string UI = "Segoe UI", Bold = "Segoe UI Semibold";
     readonly Timer lifetime = new Timer();
     readonly Bitmap screen = new Bitmap(W,H);
@@ -277,26 +277,26 @@ public sealed class PosterStudio : Form {
         using (var g = Graphics.FromImage(screen)) {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-            g.Clear(C(White));
+            g.Clear(C(Panel));
             Dot(g,Accent,46,36,19);
-            for (int i=0;i<3;i++) using (var pen = new Pen(C(White),1.8f))
+            for (int i=0;i<3;i++) using (var pen = new Pen(C(Panel),1.8f))
                 g.DrawBezier(pen,34,36+i*5,44,36+i*5,44,26+i*5,58,26+i*5);
             Label(g,"Contour",77,35,25,Ink,Bold);
             Line(g,Edge,1,197,23,197,49);
             Label(g,"Posters",224,36,16,Muted);
             Line(g,0xA9B0B0,1.3f,296,44,303,28);
             Label(g,"Pacifica",320,36,16,Ink,Bold);
-            Round(g,hover==7 ? Accent : Ink,1126,15,124,42,10);
+            Round(g,hover==7 ? 0xDFD5FF : Accent,1126,15,124,42,10);
             for (int i=-1;i<=1;i+=2) for (int j=-1;j<=1;j+=2) {
                 int x=1153+i*7, y=36+j*7;
-                Line(g,White,1.5f,x,y,x-i*5,y); Line(g,White,1.5f,x,y,x,y-j*5);
+                Line(g,Panel,1.5f,x,y,x-i*5,y); Line(g,Panel,1.5f,x,y,x,y-j*5);
             }
-            Label(g,preview ? "Edit" : "Preview",1174,35,16,White,Bold);
+            Label(g,preview ? "Edit" : "Preview",1174,35,16,Panel,Bold);
             int cw = preview ? W : 914;
-            Box(g,0xECEFEE,0,72,cw,H-72);
-            for (int y=86;y<H;y+=20) for (int x=16;x<cw;x+=20) Dot(g,0xD9DEDC,x,y,.88f);
+            Box(g,0x100F16,0,72,cw,H-72);
+            for (int y=86;y<H;y+=20) for (int x=16;x<cw;x+=20) Dot(g,0x2E2C3C,x,y,.88f);
             int pw=preview ? 900 : 774, ph=pw*2/3, px=(cw-pw)/2, py=preview ? 96 : 120;
-            for (int n=18;n>=1;n--) Box(g,Ink,px-n,py+7-n,pw+2*n,ph+2*n,n<6 ? 5 : 1);
+            for (int n=18;n>=1;n--) Box(g,0x050408,px-n,py+7-n,pw+2*n,ph+2*n,n<6 ? 5 : 1);
             if (preview) g.DrawImage(poster,px,py,pw,ph);
             else g.DrawImageUnscaled(poster,px,py);
             Box(g,Edge,0,71,W,1);
@@ -313,17 +313,17 @@ public sealed class PosterStudio : Form {
             for (int i=0;i<3;i++) {
                 int y=244+64*i;
                 bool sel=i==palette;
-                Round(g,sel ? 0xEEF8F5 : hover==i ? 0xF5F7F6 : White,944,y-27,306,54,10,
-                    sel ? Accent : hover==i ? 0xA1B5AE : Edge,sel ? 1.65f : 1);
+                Round(g,sel ? 0x322B47 : hover==i ? 0x2B2936 : Panel,944,y-27,306,54,10,
+                    sel ? Accent : hover==i ? 0x777388 : Edge,sel ? 1.65f : 1);
                 int k=0;
                 foreach (int j in new[]{7,6,0,1}) {
-                    Dot(g,sel ? 0xEEF8F5 : White,972+17*k,y,12);
+                    Dot(g,sel ? 0x322B47 : Panel,972+17*k,y,12);
                     Dot(g,inks[i][j],972+17*k,y,10.5f); k++;
                 }
                 Label(g,names[i],1052,y-1,17,sel ? Accent : Ink,Bold);
                 if (sel) {
                     Dot(g,Accent,1223,y,10);
-                    Line(g,White,1.8f,1219,y,1222,y+3); Line(g,White,1.8f,1222,y+3,1227,y-3);
+                    Line(g,Panel,1.8f,1219,y,1222,y+3); Line(g,Panel,1.8f,1222,y+3,1227,y-3);
                 }
             }
             Box(g,Edge,944,430,306,1);
@@ -331,16 +331,16 @@ public sealed class PosterStudio : Form {
                 int y=482+58*i;
                 bool on=i==0 ? letters : border;
                 Label(g,i==0 ? "Show title" : "Paper border",944,y,17,Ink,Bold);
-                Round(g,on ? (hover==i+3 ? 0x108276 : Accent) : 0xC1C9C7,1204,y-13,46,26,13);
-                Dot(g,White,on ? 1237 : 1217,y,9.5f);
+                Round(g,on ? (hover==i+3 ? 0xE2DCFF : Accent) : 0x575565,1204,y-13,46,26,13);
+                Dot(g,on ? Panel : Ink,on ? 1237 : 1217,y,9.5f);
             }
-            Round(g,pressed==5 ? 0x104842 : hover==5 ? 0x08796D : Accent,944,609,306,54,11);
+            Round(g,pressed==5 ? 0xA591EA : hover==5 ? 0xE6DEFF : Accent,944,609,306,54,11);
             for (int i=0;i<2;i++) {
                 int y=630+i*12, t=642-i*12;
-                using (var pen = new Pen(C(White),1.8f)) g.DrawBezier(pen,1008,y,1016,y,1019,t,1027,t);
-                Line(g,White,1.8f,1024,t-3,1027,t); Line(g,White,1.8f,1024,t+3,1027,t);
+                using (var pen = new Pen(C(Panel),1.8f)) g.DrawBezier(pen,1008,y,1016,y,1019,t,1027,t);
+                Line(g,Panel,1.8f,1024,t-3,1027,t); Line(g,Panel,1.8f,1024,t+3,1027,t);
             }
-            Label(g,"New landscape",1043,635,18,White,Bold);
+            Label(g,"New landscape",1043,635,18,Panel,Bold);
         }
     }
 }
