@@ -1,3 +1,5 @@
+<img src="assets/easydemo.svg" alt="" width="80" height="80">
+
 # EasyDemo
 
 EasyDemo records an app workflow, adds camera motion and cursor feedback, and exports a reusable take and an H.264 video. The camera starts moving before a click, holds during typing, and returns to a wide shot after the result.

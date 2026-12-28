@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 256 256" role="img" aria-label="EasyDemo">
+  <defs>
+    <linearGradient id="tile" x2=".45" y2="1">
+      <stop stop-color="#222633"/>
+      <stop offset=".58" stop-color="#10121b"/>
+      <stop offset="1" stop-color="#080911"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".2" y2="1">
+      <stop stop-color="#555968"/>
+      <stop offset="1" stop-color="#232533"/>
+    </linearGradient>
+    <linearGradient id="crest" x1="0" y1="0" x2=".88" y2=".8">
+      <stop stop-color="#bcffe3"/>
+      <stop offset=".52" stop-color="#68f5d9"/>
+      <stop offset="1" stop-color="#29bfcf"/>
+    </linearGradient>
+    <linearGradient id="current" x1="0" y1=".61" x2="1" y2=".39">
+      <stop stop-color="#69b5ff"/>
+      <stop offset=".47" stop-color="#8ae5ff"/>
+      <stop offset="1" stop-color="#66fff0"/>
+    </linearGradient>
+    <linearGradient id="ridge" x1="0" y1=".75" x2="1" y2=".25">
+      <stop stop-color="#c8a6ff"/>
+      <stop offset=".45" stop-color="#9987ff"/>
+      <stop offset="1" stop-color="#6885ff"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="254" height="254" rx="57" fill="url(#tile)" stroke="url(#rim)" stroke-width="2"/>
+  <path fill="url(#crest)" d="M63 101V70C63 50 80 41 97 51L155 84C113 78 105 107 69 107Q63 107 63 101Z"/>
+  <path fill="url(#current)" d="M63 125Q63 119 69 119C117 119 124 76 179 98L203 112C215 119 215 136 203 143L194 148C145 112 116 155 69 155Q63 155 63 149Z"/>
+  <path fill="url(#ridge)" d="M63 173Q63 167 69 167C115 167 144 128 182 155L97 205C80 215 63 206 63 186Z"/>
+</svg>
