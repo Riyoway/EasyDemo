@@ -21,6 +21,6 @@
     "size":[1440,810], "fps":60,
     "camera":{"curve":"spring","zoom":1.24,"hold":0.48,"in":0.88,"out":1.05},
     "cursor":{"idle":1.05,"size":0.037},
-    "style":{"padding":0.091,"radius":0.024,"background":{"mode":"topography","theme":"dark","levels":16,"speed":1,"scale":1,"peak":1,"interactive":true}}
+    "style":{"padding":0.091,"radius":0.024,"background":{"mode":"topography","theme":"dark","levels":16,"speed":0.4,"scale":1}}
   }
 }

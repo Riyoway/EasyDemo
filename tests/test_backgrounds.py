@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from PIL import Image
@@ -13,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from backgrounds import catalog, paint, preferred_scheme, register, resolve
 from capture import capture, read, write
 from compose import Stage
-from motion import Pointer
+from motion import Pose
 from topography import Topography, settings
 
 
@@ -54,15 +55,27 @@ class BackgroundTests(unittest.TestCase):
         with patch("backgrounds.CATALOG", self.base/"absent.json"):
             recipe = resolve({}, self.base, self.light)
         self.assertEqual(recipe["mode"], "topography")
-        recipe["intro"] = 0
         stage = Stage(self.light.size, (320,180), {"background":recipe, "padding":.12})
-        stage.place(self.light, 0)
-        first = stage.cached.tobytes()
-        stage.place(self.light, 3.5)
-        self.assertNotEqual(first,stage.cached.tobytes())
-        self.assertEqual(stage.cached.getpixel((100,70)),self.light.getpixel((0,0)))
-        stage.place(self.light, recipe["period"])
-        self.assertEqual(first,stage.cached.tobytes())
+        stage.place(self.light)
+        camera = SimpleNamespace(at=lambda t: Pose())
+        first = stage.expose(camera, 0, 60)
+        later = stage.expose(camera, 3.5, 60)
+        self.assertNotEqual(first.tobytes(), later.tobytes())
+        self.assertEqual(later.getpixel((100,70)), self.light.getpixel((0,0)))
+        loop = stage.expose(camera, recipe["period"] / recipe["speed"], 60)
+        self.assertEqual(first.tobytes(), loop.tobytes())
+
+    def test_camera_does_not_zoom_the_contours(self):
+        stage = Stage(self.light.size, (320,180), {
+            "background": settings({}), "padding": .12, "shadow": 0,
+        })
+        stage.place(self.light)
+        still = SimpleNamespace(at=lambda t: Pose())
+        zoom = SimpleNamespace(at=lambda t: Pose(1.1))
+        a, b = [stage.expose(camera, 2, 60) for camera in (still, zoom)]
+        margin = (0, 0, 320, 12)
+        self.assertEqual(a.crop(margin).tobytes(), b.crop(margin).tobytes())
+        self.assertNotEqual(a.tobytes(), b.tobytes())
 
     def test_unlocked_local_matching_and_independent_projects(self):
         opts = {"mode":"auto","lockPerProject":False}
@@ -93,31 +106,18 @@ class BackgroundTests(unittest.TestCase):
         self.assertEqual(preferred_scheme({"mode":"auto"},self.base),"dark")
         self.assertEqual(preferred_scheme({"mode":"fixed","image":"mist.png"},self.base),"light")
 
-    def test_topography_frames_are_identical_with_or_without_clicks(self):
-        first = dict(kind="move", t=3, x=.3, y=.5)
-        last = dict(kind="move", t=4, x=.7, y=.6)
-        click = dict(kind="click", t=3.7, x=.6, y=.53)
-        release = dict(click, kind="up", t=3.78)
-        recipe = settings(dict(intro=0))
-        size, inset = (180,100), (90,50,90,50)
-        baseline = Topography(size, recipe, inset, Pointer([first, last]), start=3)
-        buttons = Topography(size, recipe, inset, Pointer([first, click, release, last]), start=3)
-        for seconds in (.1, .65, .7, .9, 1.2, 2.5, 3.3):
-            self.assertEqual(buttons.frame(seconds).tobytes(), baseline.frame(seconds).tobytes())
-
-    def test_peak_follows_pointer_and_settles_after_hide(self):
-        track = Pointer([dict(kind="move", t=.5, x=.5, y=.5),dict(kind="hide",t=2)])
-        terrain = Topography((180,100), settings(dict(intro=0, speed=0)),
-                             (90,50,90,50), track)
-        base = terrain.frame(0).tobytes()
-        self.assertNotEqual(terrain.frame(1.4).tobytes(), base)
-        self.assertEqual(terrain.frame(3).tobytes(), base)
+    def test_legacy_topography_options_resolve_to_drift(self):
+        old = dict(mode="topography", interactive=True, peak=2, intro=1.8)
+        recipe = resolve(old, self.base, self.dark)
+        self.assertEqual(recipe, settings({}))
+        self.assertEqual(recipe["speed"], .4)
+        terrain = Topography((180,100), recipe)
+        self.assertNotEqual(terrain.frame(0).tobytes(), terrain.base.tobytes())
 
     def test_reduced_motion_and_color_settings(self):
         recipe = settings(dict(theme="light", lineColor="#87a3dd", reducedMotion=True))
         self.assertEqual(recipe["colors"][2], "#87a3dd")
-        track = Pointer([dict(kind="click",t=.3,x=.4,y=.5)])
-        terrain = Topography((180,100), recipe, (90,50,90,50), track)
+        terrain = Topography((180,100), recipe)
         self.assertEqual(terrain.frame(0).tobytes(), terrain.frame(1).tobytes())
         self.assertEqual(settings(recipe),recipe)
 

@@ -186,7 +186,7 @@ def render(edit, output, size=None, fps=None):
             sink = stack.enter_context(encoder(target, size, fps, audio, start, length))
             for i in range(count):
                 t = i/fps
-                stage.place(stream.get(t + start), t, pointer, start)
+                stage.place(stream.get(t + start))
                 im = stage.expose(camera, t, fps)
                 if draw:
                     # Cursor uses source time, camera uses trimmed time.

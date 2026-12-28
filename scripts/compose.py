@@ -54,9 +54,6 @@ class Stage:
         self.mask = None
         d = min(src)
         radius = round(d * number(style.get("radius", .021 if pad else 0), 0, .2, "radius"))
-        margin = radius + 3
-        self.inset = (self.x + margin, self.y + margin,
-                      self.x + self.sw - margin, self.y + self.sh - margin)
         if radius or pad:
             mask = Image.new("L", (self.sw*2, self.sh*2))
             ImageDraw.Draw(mask).rounded_rectangle((0, 0, mask.width-1, mask.height-1), 2*radius, fill=255)
@@ -73,34 +70,43 @@ class Stage:
     def project(self, x, y):
         return (self.x + x*self.sw)/self.size[0], (self.y + y*self.sh)/self.size[1]
 
-    def place(self, src, seconds=0, pointer=None, start=0):
+    def place(self, src):
         if self.matte is None and self.terrain is None:
             if isinstance(self.background, dict):
                 self.background = backgrounds.resolve(self.background, self.base, src)
                 if self.background["mode"] == "topography":
                     from topography import Topography
-                    self.terrain = Topography(self.size, self.background, self.inset,
-                                              pointer, self.project, start)
+                    self.terrain = Topography(self.out, self.background)
+                    shadow = Image.new("RGBA", self.size)
+                    for mask in self.shadows:
+                        tint = Image.new("RGBA", self.size, "#100e25")
+                        tint.putalpha(mask)
+                        shadow.alpha_composite(tint)
+                    self.matte = shadow
                 else:
                     self.matte = backgrounds.paint(self.size, self.background, self.base)
             else:
                 self.matte = backdrop(self.size, self.background)
-            if self.matte is not None:
+            if self.terrain is None:
                 self.shade(self.matte)
-                self.shadows.clear()
-        if src is not self.source or self.terrain is not None:
+            self.shadows.clear()
+        if src is not self.source:
             if src.size != (self.sw, self.sh):
                 raise ValueError("Capture resolution changed")
             self.source = src
-            if self.terrain is not None:
-                self.cached = self.terrain.frame(seconds)
-                self.shade(self.cached)
+            self.cached = self.matte.copy()
+            if self.terrain is None:
+                self.cached.paste(src, (self.x, self.y), self.mask)
             else:
-                self.cached = self.matte.copy()
-            self.cached.paste(src, (self.x, self.y), self.mask)
+                layer = src.convert("RGBA")
+                if self.mask is not None:
+                    layer.putalpha(self.mask)
+                self.cached.alpha_composite(layer, (self.x, self.y))
             draw = ImageDraw.Draw(self.cached)
             for l, t, r, b in self.redactions:
                 draw.rectangle((l+self.x, t+self.y, r+self.x, b+self.y), fill="#252833")
+            if self.terrain is not None:
+                self.cached = self.cached.convert("RGBa")
             self.key = None
 
     def shade(self, image):
@@ -123,10 +129,18 @@ class Stage:
         if spread < 1.25:
             if self.key != p:
                 self.key, self.still = p, self.sample(p)
-            return self.still.copy()
-        # Evaluate the entire transform at shutter times, including off-center zooms.
-        pair = Image.blend(self.sample(before), self.sample(after), .5)
-        return Image.blend(pair, self.sample(p), .52)
+            foreground = self.still
+        else:
+            # Evaluate the transform at shutter times, including off-center zooms.
+            pair = Image.blend(self.sample(before), self.sample(after), .5)
+            foreground = Image.blend(pair, self.sample(p), .52)
+        if self.terrain is None:
+            return foreground.copy() if foreground is self.still else foreground
+        # Keep the contours in output coordinates while the app zooms above them.
+        result = self.terrain.frame(t)
+        layer = foreground.convert("RGBA")
+        result.paste(layer, (0, 0), layer.getchannel("A"))
+        return result
 
 
 @lru_cache(maxsize=32)

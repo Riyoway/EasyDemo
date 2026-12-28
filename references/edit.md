@@ -55,20 +55,17 @@ Put this object at the top of a capture plan or video edit. The top-level settin
     "mode": "topography",
     "theme": "dark",
     "levels": 16,
-    "speed": 1,
-    "scale": 1,
-    "peak": 1,
-    "interactive": true
+    "speed": 0.4,
+    "scale": 1
   }
 }
 ```
 
-The terrain rises over the first 1.8 seconds. A spring follows the recorded pointer movement and raises a hill. Pointer movement can drive the hill even if you hide the cursor graphic. Use `style.padding` around 0.11 to show the moving margins.
+The contours drift slowly from the opening frame. The animation depends only on elapsed video time and stays anchored to the output frame during camera moves. Use `style.padding` around 0.11 to show the moving margins.
 
 - Choose `dark` or `light`, or omit `theme` to match the toolbars and panels along the edges of the first frame. Override the ink with `lineColor` or supply three `colors` for edge, center and ink. Set `opacity` from 0 to 1.
 - Increase `levels` (1–64) to pack lines closer together. Every fifth line is heavier. Increase `scale` (0.25–4) for broader hills. Older `density` values map to 16 times their value in levels.
-- Adjust `peak` (0–3) for cursor height. Set `interactive` to false for ambient drift alone. Set `reducedMotion` to true to freeze the background.
-- `speed` (0–5) multiplies terrain drift. For a seamless loop, set `intro` to 0, `interactive` to false and `speed` to 1. Render one full `period` (1–300 seconds, default 24). The intro duration is independent of drift speed.
+- `speed` (0–5, default 0.4) multiplies terrain drift. A full loop lasts `period / speed` seconds (`period` ranges from 1 to 300 and defaults to 24). Set `speed` to 0 or `reducedMotion` to true to freeze the background.
 
 ## Direct the camera
 
