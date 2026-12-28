@@ -4,17 +4,18 @@
   "client": [1440, 810],
   "captureBackend": "wgc",
   "captureFps": 40,
-  "intro": 1.15,
-  "start": [0.67, 0.79],
+  "intro": 1.8,
+  "start": [0.71, 0.69],
   "steps": [
-    {"op":"click", "at":[0.487,0.565], "frame":[0.58,0.48], "zoom":1.54, "after":0.14},
+    {"op":"click", "at":[0.457,0.855], "frame":[0.60,0.71], "zoom":1.62, "after":0.16},
     {"op":"type", "text":"Draft a short update for the team.", "interval":0.067,
-     "expectChange":[0.33,0.546,0.65,0.59], "after":0.38},
-    {"op":"click", "at":[0.846,0.63], "frame":[0.50,0.50], "zoom":1.045, "travel":0.86,
-     "expectChange":[0.32,0.28,0.72,0.48], "after":1.65},
-    {"op":"focus", "at":[0.593,0.416], "zoom":1.89, "after":2.85},
-    {"op":"click", "at":[0.412,0.614], "frame":[0.593,0.416], "zoom":1.89,
-     "expectChange":[0.315,0.38,0.77,0.585], "after":0.3},
+     "expectChange":[0.315,0.835,0.65,0.88], "after":0.38},
+    {"op":"click", "at":[0.877,0.914], "frame":[0.50,0.50], "zoom":1.055, "travel":0.92,
+     "expectChange":[0.31,0.28,0.75,0.56], "after":0.4},
+    {"op":"move", "at":[0.802,0.65], "travel":0.63, "after":0.52},
+    {"op":"focus", "at":[0.593,0.463], "zoom":1.82, "after":3.75},
+    {"op":"click", "at":[0.38,0.664], "frame":[0.593,0.463], "zoom":1.82,
+     "expectChange":[0.31,0.36,0.78,0.61], "after":0.3},
     {"op":"move", "at":[0.73,0.623], "travel":0.8}
   ],
   "outro": 3.05,
@@ -22,6 +23,6 @@
     "size":[1440,810], "fps":60,
     "camera":{"curve":"smooth","zoom":1.5,"hold":2.5,"join":6,"in":0.94,"out":1.05},
     "cursor":{"idle":0.85,"size":0.033},
-    "style":{"padding":0.084,"radius":0.028,"background":{"mode":"topography","theme":"dark","levels":16,"speed":0.4,"scale":1}}
+    "style":{"padding":0.079,"radius":0.02,"background":{"mode":"topography","theme":"dark","levels":16,"speed":0.4,"scale":1}}
   }
 }

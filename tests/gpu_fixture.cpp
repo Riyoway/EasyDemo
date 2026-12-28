@@ -17,9 +17,9 @@
 using Microsoft::WRL::ComPtr;
 using namespace D2D1;
 constexpr int W = 1440, H = 810;
-constexpr unsigned surface = 0x1A1A1E, sidebar = 0x121215, ink = 0xF7F6FA;
-constexpr unsigned muted = 0xB0AFB9, secondary = 0x94949E, accent = 0xC4B8FF;
-constexpr float center = 854, left = 454, right = 1254;
+constexpr unsigned surface = 0x1D1D1F, sidebar = 0x151516, ink = 0xF2F2F4;
+constexpr unsigned muted = 0xB0B0B5, secondary = 0x98989F, accent = 0x80B8FF;
+constexpr float left = 435, right = 1295;
 ComPtr<ID2D1Factory> factory;
 ComPtr<ID2D1HwndRenderTarget> canvas;
 ComPtr<IDWriteFactory> fonts;
@@ -60,201 +60,165 @@ float text(const std::wstring &value, float x, float y, float size, unsigned col
     return x+m.widthIncludingTrailingWhitespace;
 }
 
-// A loop of fine elliptical petals is the only illustration in the chat.
-void symbol(float x, float y, float radius) {
-    D2D1_MATRIX_3X2_F original;
-    canvas->GetTransform(&original);
-    for (int i=0; i<12; ++i) {
-        float t = i/11.f;
-        brush->SetColor(ColorF(.53f+.37f*t, .48f+.39f*t, 1.f));
-        canvas->SetTransform(Matrix3x2F::Rotation(30.f*i,Point2F(x,y))*original);
-        canvas->DrawEllipse(Ellipse(Point2F(x,y-radius*.36f),radius*.29f,radius*.59f),
-                            brush.Get(),std::max(1.5f,radius*.05f));
-    }
-    canvas->SetTransform(original);
-}
-
 enum Action { None, Compose, Send, Shorten, Restore, NewChat, Sidebar, File };
 Action hover = None, pressed = None;
 bool focused = false, compact = false, expanded = true, notesOpen = false;
+bool newChat = false;
 std::wstring draft, question;
 ULONGLONG sentAt = 0, answerAt = 0;
-const wchar_t *initialReply[] = {
-    L"We\u2019re ready for Friday\u2019s launch.",
-    L"Design and engineering have signed off. The new workspace",
-    L"goes live at 10 am PT, and Maya will run the customer demo.",
-    L"Please send any last-minute changes by Thursday at noon."
-};
-const wchar_t *shortReply[] = {
-    L"Friday\u2019s launch is set for 10 am PT.",
-    L"Maya will lead the demo. Send any final changes by noon on Thursday."
-};
 
 float elapsed(ULONGLONG since) {
     return float(GetTickCount64()-since)/1000.f;
 }
-float easeOut(float value) {
-    float rest = 1-std::clamp(value,0.f,1.f);
-    return 1-rest*rest*rest;
-}
-float composerY() {
-    return sentAt ? 368 + 276*easeOut(elapsed(sentAt)/.38f) : 368;
-}
-float offset() { return expanded ? 0.f : -134.f; }
-bool complete() { return answerAt && elapsed(answerAt) > (compact ? 1.45f : 2.65f); }
-float actionY() { return compact ? 387.f : 477.f; }
+float offset() { return expanded ? 0.f : -145.f; }
+float actionY() { return compact ? 426.f : 518.f; }
+bool complete() { return answerAt && elapsed(answerAt) > (compact ? 1.6f : 2.9f); }
 
 void drawSidebar() {
-    box(0,0,268,H,sidebar);
-    box(267,0,1,H,0x303035);
-    symbol(39,40,18);
-    text(L"Aster",68,39,25,ink,true);
-    box(16,91,235,44,hover==NewChat ? 0x36363D : 0x27272D,11);
-    outline(32,105,16,16,4,ink);
-    box(39,103,11,8,hover==NewChat ? 0x36363D : 0x27272D);
-    line(39,114,49,104,ink,2.5f);
-    text(L"New chat",65,112,17,ink,true);
-    outline(32,155,14,14,7,muted);
-    line(44,167,50,173,muted);
-    text(L"Search",65,163,17,muted);
-    for (int i=0;i<3;i++) line(33.f+5*i,201,33.f+5*i,218,muted,2);
-    line(47,202,51,217,muted,2);
-    text(L"Library",65,209,17,muted);
-    text(L"Pinned",31,281,15,secondary,true);
-    const wchar_t *pinned[] = {L"Studio voice guide", L"Product roadmap"};
-    for (int i=0;i<2;i++) {
-        float y = 325.f+42*i;
-        outline(33,y-6,17,13,2,muted);
-        line(34,y-9,40,y-9,muted);
-        text(pinned[i],65,y,16,ink);
+    box(0,0,290,H,sidebar);
+    box(289,0,1,H,0x343435);
+    text(L"Aster",27,34,21,ink,true);
+    if (hover==Sidebar) box(235,15,38,38,0x2E2E30,6);
+    outline(244,26,20,16,3,muted);
+    line(251,26,251,42,muted,1.5f);
+    box(16,76,257,40,hover==NewChat ? 0x353537 : 0x262628,7);
+    line(32,96,46,96,ink);
+    line(39,89,39,103,ink);
+    text(L"New chat",61,95,17,ink,true);
+    const wchar_t *history[] = {
+        L"Friday launch", L"Q3 customer interviews", L"Revise the studio brief",
+        L"Changelog for version 2.4", L"Offsite agenda", L"April expenses",
+        L"Review onboarding copy", L"Notes from user research", L"Berlin itinerary"
+    };
+    const wchar_t *sections[] = {L"Today", L"Yesterday", L"Previous 7 days"};
+    for (int group=0; group<3; ++group) {
+        float top=156.f+group*184.f;
+        text(sections[group],29,top,14,secondary,true);
+        for (int row=0; row<3; ++row) {
+            int i=group*3+row;
+            float y=top+37+row*40;
+            bool selected=i==0 && !newChat;
+            if(selected) box(16,y-18,257,37,0x303032,7);
+            text(history[i],29,y,16.5f,selected ? ink : 0xCECED1,selected);
+        }
     }
-    text(L"Recent",31,435,15,secondary,true);
-    const wchar_t *history[] = {L"Launch update",L"Onboarding copy",L"Weekly design review",L"Research highlights"};
-    int first = sentAt ? 0 : 1;
-    if (sentAt) box(16,459,235,40,0x29282F,9);
-    for(int i=first;i<4;i++)
-        text(history[i],32,479.f+(i-first)*42,16,i==0 ? ink : muted);
-    box(22,722,224,1,0x303035);
-    dot(45,765,19,0x47415F);
-    text(L"AM",45,765,13,0xEFEAFF,true,true);
-    text(L"Alex Morgan",77,754,16,ink,true);
-    text(L"Studio team",77,776,14,secondary);
-}
-
-void fileChip(float x,float y) {
-    box(x,y,211,45,hover==File || notesOpen ? 0x3E3C4A : 0x333339,11);
-    outline(x+.5f,y+.5f,210,44,11,0x4B4A54,1);
-    outline(x+16,y+12,16,21,3,accent);
-    line(x+20,y+19,x+28,y+19,accent,1.4f);
-    line(x+20,y+24,x+26,y+24,accent,1.4f);
-    text(L"Launch notes.md",45+x,22+y,16,ink,true);
+    box(22,739,246,1,0x303032);
+    text(L"Alex Morgan",29,773,16,ink,true);
+    text(L"Studio",212,773,15,muted);
 }
 
 void drawComposer() {
-    bool reply = sentAt != 0;
-    float top = composerY(), height = reply ? 124.f : 177.f;
-    float bar = top+height-34;
-    box(left,top+6,800,height,0x151519,24);
-    box(left,top,800,height,0x27272C,24);
-    outline(left,top,800,height,24,focused ? 0x9990C9 : 0x494950,focused ? 1.8f : 1.2f);
-    if (!reply) fileChip(left+21,top+18);
-    float y = reply ? top+34 : top+90;
-    if (draft.empty())
-        text(reply ? L"Ask a follow-up" : L"Ask about your notes",left+25,y,21,secondary);
-    float end=text(draft,left+25,y,21,ink);
-    if (focused) box(end+1,y-12,2,25,accent,1);
-    line(left+24,bar,left+43,bar,muted,2);
-    line(left+33.5f,bar-9.5f,left+33.5f,bar+9.5f,muted,2);
-    box(left+61,bar-9,1,18,0x53535B);
-    text(L"Aster Pro",left+80,bar-1,16,muted,true);
-    line(left+161,bar-2,left+166,bar+3,muted);
-    line(left+166,bar+3,left+171,bar-2,muted);
-    float cx=right-36;
-    dot(cx,bar,21,draft.empty()?0x404046:hover==Send?0xE2DBFF:accent);
-    unsigned arrow=draft.empty()?secondary:0x272331;
-    line(cx,bar-9,cx,bar+10,arrow,2.4f);
-    line(cx-8,bar-1,cx,bar-9,arrow,2.4f);
-    line(cx,bar-9,cx+8,bar-1,arrow,2.4f);
+    box(left,660,860,112,0x29292C,16);
+    outline(left,660,860,112,16,focused ? 0x729DCF : 0x4A4A4F,1.5f);
+    if(draft.empty()) text(L"Message Aster",left+22,691,21,secondary);
+    float end=text(draft,left+22,691,21,ink);
+    if(focused) box(end+1,679,2,25,accent);
+    text(L"Launch notes.md",left+22,742,16,hover==File ? ink : muted);
+    float x=right-32, y=740;
+    dot(x,y,19,draft.empty() ? 0x414144 : hover==Send ? 0x629FF9 : 0x3083F7);
+    unsigned arrow=draft.empty() ? muted : 0xFFFFFF;
+    line(x,y-8,x,y+9,arrow,2.2f);
+    line(x-7,y-1,x,y-8,arrow,2.2f);
+    line(x,y-8,x+7,y-1,arrow,2.2f);
+}
+
+void drawContext() {
+    box(right-459,148,459,54,0x303033,17);
+    text(L"Where do we stand on Friday\u2019s launch?",right-435,174,21,ink);
+    text(L"Aster",left,256,18,ink,true);
+    text(L"Design and engineering have signed off. Here\u2019s the plan for this week.",left,301,21,ink);
+    const wchar_t *labels[] = {L"Thursday, noon", L"Friday, 10 am PT", L"After launch"};
+    const wchar_t *details[] = {L"Send Maya any final edits.", L"The new workspace goes live.",
+                                L"Maya leads the customer walkthrough."};
+    for(int i=0;i<3;i++) {
+        float y=365.f+i*50;
+        text(labels[i],left,y,20,ink,true);
+        text(details[i],left+198,y,20,0xDDDDDF);
+    }
 }
 
 void drawThread() {
     float age=elapsed(answerAt);
-    fileChip(right-211,105);
-    box(right-482,161,482,55,0x302E3D,19);
-    text(question,right-457,188,20,ink);
-    symbol(left+15,276,16);
-    text(L"Aster",left+43,275,19,ink,true);
+    box(right-466,153,466,54,0x303033,17);
+    text(question,right-442,179,21,ink);
+    text(L"Aster",left,261,18,ink,true);
     if(age<.42f) {
-        for(int i=0;i<3;i++) dot(left+126+i*12,276-3*std::sin(12*age-i),3,accent);
+        for(int i=0;i<3;i++) dot(left+85+i*11,261-3*std::sin(12*age-i),3,muted);
         return;
     }
-    // Offline sample copy appears in word groups, timed from the submit event.
-    int chars = int((age-.42f)*106);
-    for(int i=0;i<(compact?2:4);i++) {
-        std::wstring row = compact ? shortReply[i] : initialReply[i];
-        if (chars<=0) break;
-        if(chars<int(row.size())) {
-            auto split = row.find(L' ',chars);
-            row = row.substr(0,split);
-        }
-        float y = 327.f+i*39+(i==3?12.f:0);
-        text(row,left,y,i==0?26.f:20.f,ink,i==0);
+    // Offline sample copy is revealed in word groups after submission.
+    const wchar_t *initial[] = {
+        L"Hi team,",
+        L"Design and engineering have signed off. The new workspace goes live",
+        L"Friday at 10 am PT. Maya will lead the customer walkthrough afterward.",
+        L"Please send Maya any final edits by noon on Thursday. Thanks!"
+    };
+    const wchar_t *shortened[] = {
+        L"We go live Friday at 10 am PT. Maya will lead the customer demo.",
+        L"Please send her any final edits by noon on Thursday."
+    };
+    int chars=int((age-.42f)*99);
+    for(int i=0; i<(compact ? 2 : 4) && chars>0; ++i) {
+        std::wstring row=compact ? shortened[i] : initial[i];
+        if(chars<int(row.size())) row=row.substr(0,row.find(L' ',chars));
+        float y=307.f+36*i;
+        if(!compact && i>=1) y+=17;
+        if(!compact && i==3) y+=17;
+        text(row,left,y,21,ink);
         chars-=int(row.size())+1;
     }
-    if (complete()) {
+    if(complete()) {
         float y=actionY();
-        unsigned border = hover==Shorten || hover==Restore ? accent : 0x52515C;
-        box(left,y,184,42,pressed==Shorten?0x3A3746:0x242429,21);
-        outline(left,y,184,42,21,border,1.2f);
-        for (int i=0;i<3;i++) line(left+20,y+15+i*6,left+36-i*3,y+15+i*6,accent,1.65f);
-        text(compact?L"Restore draft":L"Make it shorter",left+49,y+20,16,ink,true);
+        bool over=hover==Shorten || hover==Restore;
+        box(left,y,166,39,over ? 0x39393D : 0x29292C,8);
+        outline(left,y,166,39,8,over ? 0x747479 : 0x47474B,1);
+        text(compact ? L"Restore draft" : L"Make it shorter",left+83,y+19,17,ink,true,true);
     }
 }
 
 void render() {
     canvas->BeginDraw();
     canvas->Clear(ColorF(surface));
-    if (expanded) drawSidebar();
-    float x=expanded?231.f:36.f;
-    outline(x-10,31,21,17,4,muted);
-    line(x-3,31,x-3,48,muted,1.5f);
-    if (!expanded) text(L"Aster",70,39,23,ink,true);
-    if (sentAt) text(L"Launch update",center+offset(),39,17,muted,true,true);
-    for(int i=0;i<3;i++) dot(1386.f+i*8,39,2,muted);
+    if(expanded) drawSidebar();
+    if(!expanded) {
+        outline(27,26,20,16,3,muted);
+        line(34,26,34,42,muted,1.5f);
+    }
+    float header=expanded ? 290.f : 0.f;
+    box(header,66,W-header,1,0x363638);
+    text(newChat ? L"New chat" : L"Friday launch",header+(expanded?32:72),33,19,ink,true);
+    text(notesOpen ? L"Close notes" : L"View notes",W-122,33,16,hover==File ? ink : accent,true);
     canvas->SetTransform(Matrix3x2F::Translation(offset(),0));
-    if (!sentAt) {
-        symbol(center,219,40);
-        text(L"How can I help, Alex?",center,303,45,ink,false,true,L"Georgia");
-    } else {
+    if(sentAt) {
         drawThread();
+    } else if(!newChat) {
+        drawContext();
     }
     drawComposer();
     if(notesOpen) {
-        float y=sentAt ? 161.f : 213.f;
-        box(left,y,800,140,0x313138,15);
-        text(L"Launch notes.md",left+25,y+28,18,ink,true);
-        text(L"Friday, 10 am PT     New workspace goes live",left+25,y+65,17,ink);
-        text(L"Design and engineering approved. Maya leads the customer demo.",left+25,y+93,17,ink);
-        text(L"Final changes due Thursday at noon.",left+25,y+119,17,ink);
+        box(left,114,860,236,0x262629,12);
+        outline(left,114,860,236,12,0x454549,1);
+        text(L"Launch notes.md",left+30,157,21,ink,true);
+        text(L"Friday, 10 am PT     New workspace goes live",left+30,217,19,ink);
+        text(L"Design and engineering approved. Maya leads the customer demo.",left+30,255,19,ink);
+        text(L"Final changes due Thursday at noon.",left+30,293,19,ink);
     }
     canvas->SetTransform(Matrix3x2F::Identity());
-    outline(.75f,.75f,W-1.5f,H-1.5f,22,0x3A3A40,1.5f);
+    outline(.75f,.75f,W-1.5f,H-1.5f,16,0x424246,1.5f);
     ok(canvas->EndDraw());
 }
 
-Action hit(float x, float y) {
-    if (y<62 && std::abs(x-(expanded?231.f:36.f))<21) return Sidebar;
-    if (expanded && x<255 && y>=90 && y<=137) return NewChat;
+Action hit(float x,float y) {
+    if (y<62 && std::abs(x-(expanded ? 254.f : 37.f))<21) return Sidebar;
+    if (y<62 && x>W-138) return File;
+    if (expanded && x<275 && y>=76 && y<=116) return NewChat;
     x-=offset();
     if (x<left || x>right) return None;
-    if (sentAt && complete() && x<left+184 && y>=actionY() && y<=actionY()+42)
+    if (sentAt && complete() && x<left+166 && y>=actionY() && y<=actionY()+39)
         return compact ? Restore : Shorten;
-    if (sentAt && x>=right-211 && y>=105 && y<150) return File;
-    float dy=y-composerY();
-    float height=sentAt ? 124.f : 177.f;
-    if (dy<0 || dy>height) return None;
-    if (!sentAt && x<left+231 && dy>18 && dy<63) return File;
-    if (x>right-60 && dy>height-60) return Send;
+    if (y<660 || y>772) return None;
+    if (x>right-60 && y>715) return Send;
+    if (x<left+164 && y>720) return File;
     return Compose;
 }
 
@@ -265,10 +229,12 @@ void activate(Action action) {
     if (action==NewChat) {
         draft.clear();
         question.clear();
+        newChat=true;
         sentAt=answerAt=0;
     }
     if (action==Send && !draft.empty()) {
         question=draft;
+        newChat=false;
         draft.clear();
         sentAt=answerAt=GetTickCount64();
         compact=false;

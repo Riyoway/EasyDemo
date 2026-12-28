@@ -19,7 +19,7 @@
     {
       "id": 2,
       "prompt": "Record the local task board as you add Plan a trip and mark it complete. Keep the shot steady while typing and pull back for the final state. Deliver a 7–13 second silent 960×540 H.264 MP4 at 30 fps with a cursor and a contact sheet.",
-      "expected_output": "Plan a trip appears as a new row, then completes. The count reaches 3 of 4 and the final view includes the whole board.",
+      "expected_output": "Plan a trip appears as a new row, then completes. The count reaches 5 of 8 and the final view includes the whole board.",
       "files": [
         "assets/board.html"
       ],
@@ -27,7 +27,7 @@
         "The silent H.264 video decodes at 960×540 and 30 fps for 7–13 seconds.",
         "The contact sheet shows different states.",
         "The pointer is aligned with the browser controls.",
-        "The new task is completed and the count reads 3 of 4.",
+        "The new task is completed and the count reads 5 of 8.",
         "The framing holds during typing and returns to a wide view."
       ]
     },

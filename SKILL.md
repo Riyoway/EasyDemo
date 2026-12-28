@@ -17,6 +17,8 @@ Show how a real action changes the product. Deliver a short H.264 MP4 and keep t
 3. Use a test state. Keep private information, live credentials and notifications out of the take. Check the scope of any actions that submit, publish, spend or delete. Reuse an existing take whenever replaying actions could duplicate them.
 4. Default to 1920×1080 at 60 fps and about 8–25 seconds. For portrait output, choose a suitably narrow client or browser viewport before capture. New takes are silent. Preserve existing audio unless asked to mute it.
 
+For a sample app, open on a plausible work session with a document, conversation or task list already in view. Use familiar desktop controls, compact toolbars and consistent text alignment. Reserve icons for recognizable actions. Lead with the user's content and keep the next control in its customary location throughout the shot.
+
 ## Prepare
 
 Resolve `scripts/demo.py` relative to this file. Work outside the skill directory. In the PowerShell examples, `$demo` is the absolute path to that script. Run `python -B $demo doctor`. See [setup and samples](references/setup.md) for installation, runtime checks and examples.

@@ -95,4 +95,4 @@ Start-Sleep -Seconds 1
 python -B scripts/demo.py make assets/windows-gpu.json --take takes/gpu -o renders/gpu.mp4
 ```
 
-The fixture closes after 60 seconds. Run one copy at a time. The plan enters a request about the attached launch notes, sends the prompt and selects **Make it shorter**. Check the three visual changes in `takes/gpu/frames.json`, then verify that the final reply keeps the Friday launch time and Thursday deadline visible. Use the default window-message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.
+The fixture closes after 60 seconds. Run one copy at a time. The plan opens on an existing conversation about Friday's launch. It enters a follow-up request in the bottom composer, sends the prompt and selects **Make it shorter**. Check the three visual changes in `takes/gpu/frames.json`, then verify that the final reply keeps the Friday launch time and Thursday deadline visible. Use the default window-message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.

@@ -2,13 +2,13 @@
   "kind": "web", "url": "board.html", "colorScheme": "dark", "viewport": [1280, 720], "scale": 1.5,
   "ready": "#task", "start": [0.41, 0.56],
   "steps": [
-    {"op": "click", "selector": "#task", "frame": [0.451, 0.397], "after": 0.16},
+    {"op": "click", "selector": "#task", "frame": [0.445, 0.345], "after": 0.16},
     {"op": "type", "text": "Review the final cut", "after": 0.42},
-    {"op": "click", "selector": "#add", "frame": [0.59, 0.455], "zoom": 1.34, "after": 1.05},
+    {"op": "click", "selector": "#add", "frame": [0.604, 0.44], "zoom": 1.36, "after": 1.05},
     {"op": "expect", "selector": "#latest"},
-    {"op": "click", "selector": "#latest", "frame": [0.451, 0.397], "after": 0.62},
+    {"op": "click", "selector": "#latest", "frame": [0.445, 0.345], "after": 0.62},
     {"op": "expect", "selector": "#latest.done"},
-    {"op": "expect", "selector": "#status:has-text('3 of 4 tasks complete')"},
+    {"op": "expect", "selector": "#status:has-text('5 of 8 tasks complete')"},
     {"op": "move", "at": [0.51,0.716], "travel":0.6}
   ],
   "outro": 1.85,

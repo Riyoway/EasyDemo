@@ -38,7 +38,7 @@ The Contour plan selects Blue hour, switches to the second composition and opens
 
 ## Browser example
 
-The local Fieldwork project board adds a production task, marks it complete and updates the project progress to 75%. The sample runs offline.
+The local Fieldwork project list adds a production task and marks it complete. Check that the new row has a checked box and the project shows five completed tasks out of eight. The sample runs offline.
 
 ```sh
 python -B scripts/demo.py make assets/web.json --take takes/board -o renders/board.mp4
