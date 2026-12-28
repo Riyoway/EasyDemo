@@ -1,48 +1,75 @@
-<img src="assets/easydemo.svg" alt="" width="80" height="80">
+<p align="center">
+  <img src="assets/easydemo-large.png" width="144" height="144" alt="EasyDemo icon">
+</p>
 
-# EasyDemo
+<h1 align="center">EasyDemo</h1>
 
-EasyDemo records an app workflow, adds camera motion and cursor feedback, and exports a reusable take and an H.264 video. The camera starts moving before a click, holds during typing, and returns to a wide shot after the result.
+<p align="center"><strong>Turn app workflows into polished software demos.</strong></p>
 
-| Source | How to use it |
-| --- | --- |
-| Windows desktop | Select a single client by title or HWND. Record a scripted sequence or observe manual actions. |
-| GPU-rendered Windows app | Capture a Direct3D, Direct2D or other composited window through Windows Graphics Capture. Check a preview before input. |
-| Custom Windows controls | Use guarded foreground mouse events, drag gestures, Unicode typing and scan-code shortcuts when the app needs native input. |
-| Web app | Run a plan in an isolated Chromium session with selectors and visible-state checks. |
-| Existing screen recording | Trim, reframe, mask sensitive areas, keep or mute audio and render without reopening the app. |
+<p align="center">
+  <a href="#quick-start">Quick start</a> · <a href="#sample-demos">Sample demos</a> · <a href="SKILL.md">Agent Skill</a> · <a href="#further-reading">Documentation</a>
+</p>
+
+<p align="center">
+  <img src="assets/demos/aster.gif" width="960" height="540" alt="EasyDemo records Aster drafting and shortening a launch update with auto zoom and an animated topography background">
+</p>
+
+<p align="center"><sub>Aster · Dark chat interface, cursor feedback and a slowly drifting topography background.</sub></p>
+
+EasyDemo is a local CLI and [Agent Skill](SKILL.md) for recording and editing real app workflows. Capture a Windows window or a web app, or start with an existing recording. EasyDemo can zoom into an action, hold the view so the result stays readable and pull back for context. It exports an H.264 MP4 and keeps the take editable for another cut.
+
+**Windows desktop capture** · **Browser capture** · **Python 3.10+** · **FFmpeg**
 
 ## Quick start
 
-From the repository root, use Python 3.10 or later with FFmpeg and ffprobe on PATH. The browser example is local and needs no server.
+Install Python 3.10 or later and add FFmpeg with libx264 and ffprobe to PATH. From the repository root, install the dependencies and record the Fieldwork sample. It runs locally in Chromium.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m playwright install chromium
-python -B scripts/demo.py --version
 python -B scripts/demo.py doctor
 python -B scripts/demo.py make assets/web.json --take takes/board -o renders/board.mp4
 ```
 
-Review `renders/board.review.jpg` and `renders/board.report.json`. Change `takes/board/edit.json` and render again without repeating any clicks.
+Open `renders/board.mp4` and `renders/board.review.jpg`. The matching `board.report.json` records the frame count, cursor visibility and background settings. Adjust the framing or trim in `takes/board/edit.json`, then render again from the same take.
 
 ```sh
 python -B scripts/demo.py render takes/board/edit.json --size 1920 1080 --fps 60 -o renders/board-hd.mp4
 ```
 
-## Project backgrounds
+## Sample demos
 
-Use `{"background":{"mode":"topography"}}` for a monochrome contour map that drifts slowly at a steady pace. The [Aster chat demo](references/windows.md#hardware-test) pairs this effect with a short writing task. Its Direct2D window accepts real input and plays scripted replies locally. EasyDemo matches the background to the opening toolbars and panels. Set `"theme":"dark"` or `"theme":"light"` to choose the appearance explicitly.
+**Aster** is the chat shown above. The demo sends a prompt, waits for a draft and shortens it. Its Direct2D window renders scripted replies locally. See the [Windows GPU setup](references/windows.md#hardware-test).
 
-To use a local image collection, run `python -B scripts/demo.py wallpapers "path/to/wallpapers"` once. Run `python -B scripts/demo.py wallpapers` to list eligible filenames. Automatic selection uses the registered files, adjusts blur and brightness, and saves the choice per project. With an empty gallery, automatic selection uses animated topography. See [background controls](references/edit.md#project-backgrounds).
+### Contour
 
-## Windows capture
+Change the poster palette, select a composition and open the full canvas preview. See the [Windows desktop example](references/setup.md#windows-desktop-example).
 
-Use `python -B scripts/demo.py inspect --title "Example Studio" --png before.png` to identify the target. The [Windows guide](references/windows.md) covers GPU capture, client coordinates, guarded foreground mode, test plans and failure handling. Foreground mode moves the real pointer and sends keyboard input. Use it when you intend to give the selected app control of the desktop during capture.
+<img src="assets/demos/contour.gif" width="768" height="432" alt="Contour changes the Pacifica poster to the Blue hour palette, selects a new composition and opens Preview">
+
+### Fieldwork
+
+Add a task, mark it complete and watch the project count update. See the [browser example](references/setup.md#browser-example).
+
+<img src="assets/demos/fieldwork.gif" width="832" height="468" alt="Fieldwork adds Review the final cut, checks it off and shows five of eight tasks complete">
 
 ## Use as an agent skill
 
-Point the agent at [SKILL.md](SKILL.md), or install the directory as `easy-demo` in its skills directory. Ask it to record a specific workflow. For example, “Use $easy-demo to open the editor, switch the palette, adjust the preview, and deliver a silent 12-second MP4.”
+Give your agent [SKILL.md](SKILL.md) or install this directory as `easy-demo` in its skills directory. Ask it to record the action and result you want to show.
+
+> Use $easy-demo to show how to change the poster palette and preview the result in a silent 12-second MP4.
+
+## Capture and editing
+
+| Source | Workflow |
+| --- | --- |
+| Windows desktop | Identify the target by window title or HWND. Follow the [Windows capture guide](references/windows.md) for GPU capture and foreground input. |
+| Web app | Record an isolated Chromium session. Use [selectors and visible-state checks](references/plan.md) to drive the workflow. |
+| Existing recording | [Trim and reframe the source](references/edit.md) and choose whether to keep its audio. |
+
+Choose a solid color, gradient or local wallpaper for the stage. Use `{"background":{"mode":"topography"}}` for slowly drifting contours that stay anchored to the output frame during zooms. The [background guide](references/edit.md#project-backgrounds) covers theme matching, wallpaper selection and custom settings.
+
+## Further reading
 
 - [Setup and working examples](references/setup.md)
 - [Capture plan format](references/plan.md)
@@ -50,4 +77,4 @@ Point the agent at [SKILL.md](SKILL.md), or install the directory as `easy-demo`
 - [Windows capture and input](references/windows.md)
 - [Evaluation prompts](evals/evals.json)
 
-Run `python -B -m unittest discover -s tests -v` to exercise the camera, capture pipeline and input guards. The hardware test has its own [Windows instructions](references/windows.md#hardware-test).
+Run `python -B -m unittest discover -s tests -v` to check the camera, capture pipeline and input guards.

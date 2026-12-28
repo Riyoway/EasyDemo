@@ -1,7 +1,7 @@
 interface:
   display_name: "EasyDemo"
   icon_small: "./assets/easydemo.png"
-  icon_large: "./assets/easydemo.svg"
+  icon_large: "./assets/easydemo-large.png"
   brand_color: "#6885FF"
   short_description: "Capture polished Windows and web walkthroughs with smooth zooms"
   default_prompt: "Use $easy-demo to record this app's main workflow and produce an MP4 with smooth zooms, deliberate cursor motion, and a clear final result."
