@@ -7,7 +7,7 @@
 <p align="center"><strong>Turn app workflows into polished software demos.</strong></p>
 
 <p align="center">
-  <a href="#quick-start">Quick start</a> · <a href="#sample-demos">Sample demos</a> · <a href="SKILL.md">Agent Skill</a> · <a href="#further-reading">Documentation</a>
+  <a href="#install-the-agent-skill">Install Skill</a> · <a href="#quick-start">Quick start</a> · <a href="#sample-demos">Sample demos</a> · <a href="#further-reading">Documentation</a>
 </p>
 
 <p align="center">
@@ -19,6 +19,24 @@
 EasyDemo is a local CLI and [Agent Skill](SKILL.md) for recording and editing real app workflows. Capture a Windows window or a web app, or start with an existing recording. EasyDemo can zoom into an action, hold the view so the result stays readable and pull back for context. It exports an H.264 MP4 and keeps the take editable for another cut.
 
 **Windows desktop capture** · **Browser capture** · **Python 3.10+** · **FFmpeg**
+
+## Install the agent skill
+
+From your project directory, run the [Skills CLI](https://github.com/vercel-labs/skills) with Node.js and npm available.
+
+```sh
+npx skills add Riyoway/EasyDemo
+```
+
+Use the following command to select Codex automatically.
+
+```sh
+npx skills add Riyoway/EasyDemo --skill easy-demo --agent codex -y
+```
+
+Add `-g` to install for your user account across projects. Recording requires [Python and FFmpeg](references/setup.md#dependencies). Once the skill is available, try this prompt.
+
+> Use $easy-demo to show how to change the poster palette and preview the result in a silent 12-second MP4.
 
 ## Quick start
 
@@ -52,12 +70,6 @@ Change the poster palette, select a composition and open the full canvas preview
 Add a task, mark it complete and watch the project count update. See the [browser example](references/setup.md#browser-example).
 
 <img src="assets/demos/fieldwork.gif" width="832" height="468" alt="Fieldwork adds Review the final cut, checks it off and shows five of eight tasks complete">
-
-## Use as an agent skill
-
-Give your agent [SKILL.md](SKILL.md) or install this directory as `easy-demo` in its skills directory. Ask it to record the action and result you want to show.
-
-> Use $easy-demo to show how to change the poster palette and preview the result in a silent 12-second MP4.
 
 ## Capture and editing
 
