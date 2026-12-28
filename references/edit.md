@@ -63,12 +63,12 @@ Put this object at the top of a capture plan or video edit. The top-level settin
 }
 ```
 
-The terrain rises over the first 1.8 seconds. A spring follows the recorded pointer and raises a hill. Each click creates an outward ripple that fades over 2.6 seconds. The output includes only interactions from the selected interval. Pointer data drives these effects even if you hide the cursor graphic. Use `style.padding` around 0.11 to show the moving margins.
+The terrain rises over the first 1.8 seconds. A spring follows the recorded pointer movement and raises a hill. Pointer movement can drive the hill even if you hide the cursor graphic. Use `style.padding` around 0.11 to show the moving margins.
 
 - Choose `dark` or `light`, or omit `theme` to match the toolbars and panels along the edges of the first frame. Override the ink with `lineColor` or supply three `colors` for edge, center and ink. Set `opacity` from 0 to 1.
 - Increase `levels` (1–64) to pack lines closer together. Every fifth line is heavier. Increase `scale` (0.25–4) for broader hills. Older `density` values map to 16 times their value in levels.
 - Adjust `peak` (0–3) for cursor height. Set `interactive` to false for ambient drift alone. Set `reducedMotion` to true to freeze the background.
-- `speed` (0–5) multiplies terrain drift. For a seamless loop, set `intro` to 0, `interactive` to false and `speed` to 1. Render one full `period` (1–300 seconds, default 24). Intro and click timing use seconds independently of drift speed.
+- `speed` (0–5) multiplies terrain drift. For a seamless loop, set `intro` to 0, `interactive` to false and `speed` to 1. Render one full `period` (1–300 seconds, default 24). The intro duration is independent of drift speed.
 
 ## Direct the camera
 

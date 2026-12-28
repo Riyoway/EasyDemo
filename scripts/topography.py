@@ -1,19 +1,17 @@
-"""Time-sampled gradient noise, pointer relief and expanding contour waves."""
+"""Time-sampled gradient noise and pointer relief."""
 
 import math
-from bisect import bisect_right
 
 import numpy as np
 from PIL import Image, ImageColor
 
-from motion import clamp, number
+from motion import Pointer, clamp, number
 
 
 PALETTES = {
     "dark": ["#000000", "#171717", "#a3a3a3"],
     "light": ["#f0f0f0", "#fafafa", "#737373"],
 }
-WAVE_SECONDS = 2.6
 
 
 def settings(options):
@@ -75,12 +73,12 @@ class Topography:
         self.config = recipe
         self.start = start
         self.project = project or (lambda x, y: (x, y))
-        self.pointer = pointer if recipe["interactive"] and not recipe["reducedMotion"] else None
-        self.clicks = []
-        if self.pointer:
-            self.clicks = [(e["t"]-start, *self.project(e["x"], e["y"]))
-                           for e in pointer.dots if e["kind"] == "click" and e["t"] >= start]
-        self.times = [c[0] for c in self.clicks]
+        self.pointer = None
+        if pointer and recipe["interactive"] and not recipe["reducedMotion"]:
+            # Use a movement track so click timing cannot change terrain
+            # interpolation, smoothing, or when the peak fades.
+            moves = [event for event in pointer.dots if event["kind"] in ("move", "hide")]
+            self.pointer = Pointer(moves, smooth=pointer.smooth, idle=pointer.idle)
         w, h = size
         unit = min(size)
         self.width = max(.85, unit / 480)
@@ -143,14 +141,6 @@ class Topography:
             if peak:
                 x, y, strength = peak
                 field += .83*opt["peak"]*strength*np.exp(-self.radius_squared(x,y)/.041)
-            first = bisect_right(self.times, seconds-WAVE_SECONDS)
-            last = bisect_right(self.times, seconds)
-            for t, x, y in self.clicks[first:last]:
-                age = (seconds-t) / WAVE_SECONDS
-                radius = np.sqrt(self.radius_squared(x,y))
-                front = (radius - 1.48*age) / (.052 + .055*age)
-                strength = .52 * (1-age)**2 * min(age*22, 1)
-                field += strength * front * np.exp(-.5*front**2)
         rise = 1 if still or not opt["intro"] else 1-(1-clamp(seconds/opt["intro"]))**3
         return field * (opt["levels"] * .53 * rise)
 

@@ -93,16 +93,17 @@ class BackgroundTests(unittest.TestCase):
         self.assertEqual(preferred_scheme({"mode":"auto"},self.base),"dark")
         self.assertEqual(preferred_scheme({"mode":"fixed","image":"mist.png"},self.base),"light")
 
-    def test_topography_uses_trimmed_click_time_and_wave_expires(self):
-        track = Pointer([dict(kind="click", t=2, x=.5, y=.5),
-                         dict(kind="click", t=3.5, x=.5, y=.5)])
-        recipe = settings(dict(peak=0, intro=0, speed=0))
-        terrain = Topography((180,100), recipe, (90,50,90,50), track, start=3)
-        base = terrain.frame(0).tobytes()
-        self.assertEqual(terrain.frame(.45).tobytes(), base)
-        self.assertNotEqual(terrain.frame(.94).tobytes(), base)
-        self.assertEqual(terrain.frame(3.2).tobytes(), base)
-        self.assertNotEqual(terrain.frame(.94).tobytes(), base)
+    def test_topography_frames_are_identical_with_or_without_clicks(self):
+        first = dict(kind="move", t=3, x=.3, y=.5)
+        last = dict(kind="move", t=4, x=.7, y=.6)
+        click = dict(kind="click", t=3.7, x=.6, y=.53)
+        release = dict(click, kind="up", t=3.78)
+        recipe = settings(dict(intro=0))
+        size, inset = (180,100), (90,50,90,50)
+        baseline = Topography(size, recipe, inset, Pointer([first, last]), start=3)
+        buttons = Topography(size, recipe, inset, Pointer([first, click, release, last]), start=3)
+        for seconds in (.1, .65, .7, .9, 1.2, 2.5, 3.3):
+            self.assertEqual(buttons.frame(seconds).tobytes(), baseline.frame(seconds).tobytes())
 
     def test_peak_follows_pointer_and_settles_after_hide(self):
         track = Pointer([dict(kind="move", t=.5, x=.5, y=.5),dict(kind="hide",t=2)])
