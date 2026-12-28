@@ -1,26 +1,27 @@
 {
   "kind": "windows",
-  "title": "Solstice GPU fixture",
+  "title": "Aster GPU fixture",
   "client": [1440, 810],
   "captureBackend": "wgc",
-  "captureFps": 50,
-  "intro": 1.25,
-  "start": [0.54, 0.63],
+  "captureFps": 40,
+  "intro": 1.15,
+  "start": [0.67, 0.79],
   "steps": [
-    {"op":"click", "at":[0.879,0.433], "frame":[0.655,0.437], "zoom":1.42,
-     "expectChange":[0.06,0.25,0.57,0.77], "after":0.95},
-    {"op":"drag", "at":[0.798,0.748], "to":[0.928,0.748], "seconds":1.25,
-     "frame":[0.635,0.50], "zoom":1.24, "expectChange":[0.28,0.245,0.48,0.61], "after":1.55},
-    {"op":"key", "key":"ArrowRight", "hold":0.115, "expectChange":[0.06,0.25,0.57,0.77], "after":1.26},
-    {"op":"click", "at":[0.942,0.052], "zoom":1.36, "after":0.48,
-     "expectChange":[0.68,0.3,0.82,0.62]},
-    {"op":"move", "at":[0.926,0.63], "travel":0.85}
+    {"op":"click", "at":[0.487,0.565], "frame":[0.58,0.48], "zoom":1.54, "after":0.14},
+    {"op":"type", "text":"Draft a short update for the team.", "interval":0.067,
+     "expectChange":[0.33,0.546,0.65,0.59], "after":0.38},
+    {"op":"click", "at":[0.846,0.63], "frame":[0.50,0.50], "zoom":1.045, "travel":0.86,
+     "expectChange":[0.32,0.28,0.72,0.48], "after":1.65},
+    {"op":"focus", "at":[0.593,0.416], "zoom":1.89, "after":2.85},
+    {"op":"click", "at":[0.412,0.614], "frame":[0.593,0.416], "zoom":1.89,
+     "expectChange":[0.315,0.38,0.77,0.585], "after":0.3},
+    {"op":"move", "at":[0.73,0.623], "travel":0.8}
   ],
-  "outro": 2.08,
+  "outro": 3.05,
   "edit": {
     "size":[1440,810], "fps":60,
-    "camera":{"curve":"spring","zoom":1.24,"hold":0.48,"in":0.88,"out":1.05},
-    "cursor":{"idle":1.05,"size":0.037},
-    "style":{"padding":0.091,"radius":0.024,"background":{"mode":"topography","theme":"dark","levels":16,"speed":0.4,"scale":1}}
+    "camera":{"curve":"smooth","zoom":1.5,"hold":2.5,"join":6,"in":0.94,"out":1.05},
+    "cursor":{"idle":0.85,"size":0.033},
+    "style":{"padding":0.084,"radius":0.028,"background":{"mode":"topography","theme":"dark","levels":16,"speed":0.4,"scale":1}}
   }
 }

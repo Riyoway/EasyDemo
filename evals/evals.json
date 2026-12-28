@@ -3,16 +3,16 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Record the Windows poster app as it switches to Blue hour and opens Preview. Ease in before each click and return to an overview of the finished poster. Deliver a 6–10 second silent 960×540 H.264 MP4 at 60 fps with a cursor and a contact sheet.",
+      "prompt": "Record the Windows poster app as it switches to Blue hour, selects the second composition and opens Preview. Ease in before each click and return to an overview of the finished poster. Deliver a 7–12 second silent 960×540 H.264 MP4 at 60 fps with a cursor and a contact sheet.",
       "expected_output": "The orange landscape turns blue, then the editing panel disappears and the whole poster is visible.",
       "files": [
         "assets/PosterStudio.ps1"
       ],
       "assertions": [
-        "The silent H.264 video decodes at 960×540 and 60 fps for 6–10 seconds.",
+        "The silent H.264 video decodes at 960×540 and 60 fps for 7–12 seconds.",
         "The review sheet shows distinct stages.",
         "Pointer locations match the real controls in the Windows app.",
-        "Blue hour takes effect before Preview opens.",
+        "Blue hour takes effect and the second composition is selected before Preview opens.",
         "The camera anticipates the click and ends with the whole poster visible."
       ]
     },
@@ -33,18 +33,18 @@
     },
     {
       "id": 3,
-      "prompt": "Record Solstice at 1440×810 and 60 fps with a dark tool and matching topography background. Select Indigo, drag the sun higher, use the right arrow to select Spruce and open Preview. Confirm each result without moving my desktop mouse.",
-      "expected_output": "An MP4 of the dark Direct2D editor and a take with four verified visual changes. The final preview shows the Spruce landscape with a higher sun.",
+      "prompt": "Record Aster at 1440×810 and 60 fps on a dark topography background. Ask for a short team update from Launch notes.md, send the message, wait for the draft and select Make it shorter. Keep the final reply legible and leave my desktop pointer alone.",
+      "expected_output": "An MP4 of a dark Direct2D chat with scripted replies, a take with three verified visual changes and a readable two-line revision.",
       "files": [
         "tests/gpu_fixture.cpp",
         "assets/windows-gpu.json"
       ],
       "assertions": [
         "The take reports wgc and messages as its two backends.",
-        "The result region changes after the click, drag and extended arrow key.",
+        "The three watched regions change after typing, sending and shortening the draft.",
         "The MP4 decodes at 1440×810 and 60 fps.",
         "The output contains no offscreen clicks or cursor frames.",
-        "The dark editor sits on dark contours, and Preview shows the Spruce landscape with sun height above 75%."
+        "The dark chat sits on slowly drifting contours. The short reply preserves the 10 am PT launch time and Thursday noon deadline."
       ]
     }
   ]

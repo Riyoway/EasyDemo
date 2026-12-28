@@ -32,7 +32,7 @@ python -B scripts/demo.py render takes/board/edit.json --size 1920 1080 --fps 60
 
 ## Project backgrounds
 
-Use `{"background":{"mode":"topography"}}` for a monochrome contour map that drifts slowly at a steady pace. The Solstice demo pairs a dark landscape editor with this effect. EasyDemo matches the background to the opening toolbars and panels. Set `"theme":"dark"` or `"theme":"light"` to choose the appearance explicitly.
+Use `{"background":{"mode":"topography"}}` for a monochrome contour map that drifts slowly at a steady pace. The [Aster chat demo](references/windows.md#hardware-test) pairs this effect with a short writing task. Its Direct2D window accepts real input and plays scripted replies locally. EasyDemo matches the background to the opening toolbars and panels. Set `"theme":"dark"` or `"theme":"light"` to choose the appearance explicitly.
 
 To use a local image collection, run `python -B scripts/demo.py wallpapers "path/to/wallpapers"` once. Run `python -B scripts/demo.py wallpapers` to list eligible filenames. Automatic selection uses the registered files, adjusts blur and brightness, and saves the choice per project. With an empty gallery, automatic selection uses animated topography. See [background controls](references/edit.md#project-backgrounds).
 

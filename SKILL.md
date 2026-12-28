@@ -45,7 +45,7 @@ Honor an explicit wallpaper, color or gradient first. Otherwise, check for `.eas
 
 For a new project run `python -B $demo wallpapers`. Choose only from the registered local filenames. Compare the opening screen with candidate colors and choose an image that keeps the UI legible. Set `background.choice` to the selected filename in auto mode. Leave it unset to let the CLI match the opening frame. Keep blur and brightness automatic unless a specific look is requested.
 
-For slowly drifting contours or an empty gallery use `"background":{"mode":"topography"}`. The theme follows the opening interface. Keep enough padding for the contours to show. Use `"reducedMotion":true` for a still map. See [background settings](references/edit.md#project-backgrounds) for examples.
+For slowly drifting contours or an empty gallery use `"background":{"mode":"topography"}`. Favor this treatment for a focused text workflow such as a chat, a rewrite or a short review. Show the prompt, let the reply settle and leave enough time to read it. For detailed canvases, diagrams and precise edits, prefer a quiet, fixed background. Honor the user's chosen app and visual direction. The theme follows the opening interface. Keep enough padding for the contours to show. Use `"reducedMotion":true` for a still map. See [background settings](references/edit.md#project-backgrounds) for examples.
 
 ## Record and edit
 

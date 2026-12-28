@@ -9,7 +9,6 @@
 #include <algorithm>
 #include <cmath>
 #include <string>
-#include <vector>
 #include <wrl/client.h>
 
 #pragma comment(lib,"user32")
@@ -18,248 +17,270 @@
 using Microsoft::WRL::ComPtr;
 using namespace D2D1;
 constexpr int W = 1440, H = 810;
-constexpr float scale = W / 960.f;
-constexpr unsigned panel = 0x1B1C20, ink = 0xF6F6F7, muted = 0xA9AAB3;
-constexpr unsigned edge = 0x36373D, accent = 0xFFD297;
+constexpr unsigned surface = 0x1A1A1E, sidebar = 0x121215, ink = 0xF7F6FA;
+constexpr unsigned muted = 0xB0AFB9, secondary = 0x94949E, accent = 0xC4B8FF;
+constexpr float center = 854, left = 454, right = 1254;
 ComPtr<ID2D1Factory> factory;
 ComPtr<ID2D1HwndRenderTarget> canvas;
 ComPtr<IDWriteFactory> fonts;
 ComPtr<ID2D1SolidColorBrush> brush;
-int palette = 0, hover = -1;
-float altitude = .38f;
-bool dragging = false, preview = false;
-
-struct Palette {
-    const wchar_t *name;
-    unsigned zenith, middle, light, haze, rock, water;
-};
-const Palette palettes[] = {
-    {L"Apricot", 0x271C45,0xC75166,0xFFB051,0xFFE099,0x60233D,0xF67A50},
-    {L"Indigo",  0x0A103B,0x4850CA,0xD38CF1,0xFFC5A1,0x292359,0x7166D8},
-    {L"Spruce",  0x061F32,0x146B7B,0x66D6BA,0xFFF3AF,0x0E4350,0x2B928E}
-};
 
 void ok(HRESULT hr) {
     if (FAILED(hr)) ExitProcess(static_cast<UINT>(hr));
 }
-void tint(unsigned c) { brush->SetColor(ColorF(c)); }
-void box(float x,float y,float w,float h,unsigned c,float r=0) {
-    tint(c);
-    canvas->FillRoundedRectangle(RoundedRect(RectF(x,y,x+w,y+h),r,r),brush.Get());
+void box(float x, float y, float w, float h, unsigned color, float radius=0) {
+    brush->SetColor(ColorF(color));
+    canvas->FillRoundedRectangle(RoundedRect(RectF(x,y,x+w,y+h),radius,radius),brush.Get());
 }
-void disk(float x,float y,float radius,unsigned c) {
-    tint(c);
-    canvas->FillEllipse(Ellipse(Point2F(x,y),radius,radius),brush.Get());
+void line(float x, float y, float endX, float endY, unsigned color, float weight=1.8f) {
+    brush->SetColor(ColorF(color));
+    canvas->DrawLine(Point2F(x,y),Point2F(endX,endY),brush.Get(),weight);
 }
-void line(float x,float y,float x2,float y2,unsigned c,float width=1.4f) {
-    tint(c);
-    canvas->DrawLine(Point2F(x,y),Point2F(x2,y2),brush.Get(),width);
+void dot(float x, float y, float r, unsigned color) {
+    brush->SetColor(ColorF(color));
+    canvas->FillEllipse(Ellipse(Point2F(x,y),r,r),brush.Get());
 }
-void label(const std::wstring &s,float x,float y,float size,unsigned c,bool bold=false) {
+void outline(float x, float y, float w, float h, float r, unsigned color, float weight=1.6f) {
+    brush->SetColor(ColorF(color));
+    canvas->DrawRoundedRectangle(RoundedRect(RectF(x,y,x+w,y+h),r,r),brush.Get(),weight);
+}
+float text(const std::wstring &value, float x, float y, float size, unsigned color,
+           bool bold=false, bool centered=false, const wchar_t *family=L"Segoe UI") {
     ComPtr<IDWriteTextFormat> font;
-    ok(fonts->CreateTextFormat(L"Segoe UI",nullptr,bold ? DWRITE_FONT_WEIGHT_SEMI_BOLD :
+    ok(fonts->CreateTextFormat(family,nullptr,bold ? DWRITE_FONT_WEIGHT_SEMI_BOLD :
         DWRITE_FONT_WEIGHT_NORMAL,DWRITE_FONT_STYLE_NORMAL,DWRITE_FONT_STRETCH_NORMAL,
         size,L"en-US",&font));
-    tint(c);
-    canvas->DrawText(s.data(),static_cast<UINT32>(s.size()),font.Get(),
-                     RectF(x,y,960,y+2*size),brush.Get());
+    ComPtr<IDWriteTextLayout> layout;
+    ok(fonts->CreateTextLayout(value.c_str(),UINT32(value.size()),font.Get(),1600,90,&layout));
+    DWRITE_TEXT_METRICS m{};
+    ok(layout->GetMetrics(&m));
+    if (centered) x -= .5f*m.width;
+    brush->SetColor(ColorF(color));
+    canvas->DrawTextLayout(Point2F(x,y-m.height*.5f),layout.Get(),brush.Get());
+    return x+m.widthIncludingTrailingWhitespace;
 }
 
-float saturate(float x) { return std::clamp(x,0.f,1.f); }
-unsigned blend(unsigned a, unsigned b, float amount) {
-    unsigned out = 0;
-    float f = saturate(amount);
-    for (int shift : {0,8,16}) {
-        float start = float((a>>shift) & 255), end = float((b>>shift) & 255);
-        out |= unsigned(start + f*(end-start) + .5f)<<shift;
+// A loop of fine elliptical petals is the only illustration in the chat.
+void symbol(float x, float y, float radius) {
+    D2D1_MATRIX_3X2_F original;
+    canvas->GetTransform(&original);
+    for (int i=0; i<12; ++i) {
+        float t = i/11.f;
+        brush->SetColor(ColorF(.53f+.37f*t, .48f+.39f*t, 1.f));
+        canvas->SetTransform(Matrix3x2F::Rotation(30.f*i,Point2F(x,y))*original);
+        canvas->DrawEllipse(Ellipse(Point2F(x,y-radius*.36f),radius*.29f,radius*.59f),
+                            brush.Get(),std::max(1.5f,radius*.05f));
     }
-    return out;
-}
-float randomAt(unsigned x, unsigned y) {
-    unsigned v = x*3266489917u + y*2246822519u;
-    v = (v ^ (v>>16))*2654435761u;
-    return float((v ^ (v>>15)) & 65535)/65535.f;
-}
-float ridge(float x, int layer) {
-    float sum = 0, amplitude = .117f;
-    for (int frequency=5; frequency<=1280; frequency*=2) {
-        float u = frequency*x;
-        auto k = unsigned(u);
-        float f = u-k;
-        unsigned seed = 37*layer+frequency;
-        sum += amplitude*((1-f)*randomAt(k,seed)+f*randomAt(k+1,seed)-.5f);
-        amplitude *= .59f;
-    }
-    return sum;
+    canvas->SetTransform(original);
 }
 
-// Cache the sky and the transparent mountain/lake layers separately. The sun
-// can travel continuously behind the ridges without rebuilding the landscape.
-struct Landscape {
-    ComPtr<ID2D1Bitmap> sky, terrain;
-    ComPtr<ID2D1RadialGradientBrush> halo;
+enum Action { None, Compose, Send, Shorten, Restore, NewChat, Sidebar, File };
+Action hover = None, pressed = None;
+bool focused = false, compact = false, expanded = true, notesOpen = false;
+std::wstring draft, question;
+ULONGLONG sentAt = 0, answerAt = 0;
+const wchar_t *initialReply[] = {
+    L"We\u2019re ready for Friday\u2019s launch.",
+    L"Design and engineering have signed off. The new workspace",
+    L"goes live at 10 am PT, and Maya will run the customer demo.",
+    L"Please send any last-minute changes by Thursday at noon."
 };
-Landscape scenes[3];
+const wchar_t *shortReply[] = {
+    L"Friday\u2019s launch is set for 10 am PT.",
+    L"Maya will lead the demo. Send any final changes by noon on Thursday."
+};
 
-void prepare(Landscape &scene, const Palette &p) {
-    constexpr int width=1080, height=720;
-    std::vector<unsigned> sky(width*height), land(width*height);
-    for(int i=0; i<width; ++i) {
-        float x=float(i)/width, dx=x-.59f;
-        float hills[6];
-        for(int k=0; k<6; ++k) {
-            float side = k%2 ? x : 1-x;
-            hills[k] = .52f + .041f*k + ridge(x,k) - .32f*side*side*side;
-        }
-        float cliff = .92f - 1.35f*std::pow(std::abs(x-.56f),1.8f) + ridge(x,7);
-        float foreground = .987f-.66f*x*x*x+ridge(x,8);
-        float trees = .025f*randomAt(i/4,1)+.012f*randomAt(i,2);
-        for(int j=0; j<height; ++j) {
-            float y=float(j)/height;
-            float grain = randomAt(i,j);
-            unsigned color = y<.34f ? blend(p.zenith,p.middle,y/.34f) :
-                blend(p.middle,p.light,(y-.34f)/.24f);
-            color = blend(color,p.haze,.9f*std::exp(-11*dx*dx-20*(y-.54f)*(y-.54f)));
-            if (grain>.9989f && y<.28f) color=blend(color,0xffffff,.75f-2*y);
-            sky[j*width+i] = 0xff000000 | blend(color,grain>.5f?0xffffff:0, .042f*std::abs(grain-.5f));
+float elapsed(ULONGLONG since) {
+    return float(GetTickCount64()-since)/1000.f;
+}
+float easeOut(float value) {
+    float rest = 1-std::clamp(value,0.f,1.f);
+    return 1-rest*rest*rest;
+}
+float composerY() {
+    return sentAt ? 368 + 276*easeOut(elapsed(sentAt)/.38f) : 368;
+}
+float offset() { return expanded ? 0.f : -134.f; }
+bool complete() { return answerAt && elapsed(answerAt) > (compact ? 1.45f : 2.65f); }
+float actionY() { return compact ? 387.f : 477.f; }
 
-            unsigned terrain=0;
-            if (y<.682f) {
-                for(int k=0; k<6; ++k) {
-                    if (y<hills[k]) continue;
-                    float fog = (1.f-.155f*k)*(.32f+.64f*saturate((y-hills[k])*9));
-                    unsigned stone = blend(p.rock,0x080D1C,k*.16f);
-                    terrain = blend(stone,p.light,fog);
-                }
-            } else {
-                float depth=(y-.682f)/.318f;
-                float ripple=randomAt(i/17,j);
-                terrain=blend(p.water,0x080E1B,.13f+.84f*depth+.13f*(ripple-.5f));
-                float glint=std::exp(-std::abs(dx)*24)*(1-depth);
-                terrain=blend(terrain,p.haze,glint*(.5f+randomAt(i/12,j)*1.65f));
-                if (depth<.22f && std::abs(dx)>.07f+.94f*depth+.02f*ripple)
-                    terrain=blend(p.rock,0x0C1121,.48f);
-            }
-            if(y>cliff-trees) terrain=blend(0x080A12,p.rock,.18f*(1-y));
-            if(y>foreground-trees) terrain=0x050810;
-            if(terrain) land[j*width+i]=0xff000000 | blend(terrain,grain>.5f?0xffffff:0,.044f*std::abs(grain-.5f));
-        }
+void drawSidebar() {
+    box(0,0,268,H,sidebar);
+    box(267,0,1,H,0x303035);
+    symbol(39,40,18);
+    text(L"Aster",68,39,25,ink,true);
+    box(16,91,235,44,hover==NewChat ? 0x36363D : 0x27272D,11);
+    outline(32,105,16,16,4,ink);
+    box(39,103,11,8,hover==NewChat ? 0x36363D : 0x27272D);
+    line(39,114,49,104,ink,2.5f);
+    text(L"New chat",65,112,17,ink,true);
+    outline(32,155,14,14,7,muted);
+    line(44,167,50,173,muted);
+    text(L"Search",65,163,17,muted);
+    for (int i=0;i<3;i++) line(33.f+5*i,201,33.f+5*i,218,muted,2);
+    line(47,202,51,217,muted,2);
+    text(L"Library",65,209,17,muted);
+    text(L"Pinned",31,281,15,secondary,true);
+    const wchar_t *pinned[] = {L"Studio voice guide", L"Product roadmap"};
+    for (int i=0;i<2;i++) {
+        float y = 325.f+42*i;
+        outline(33,y-6,17,13,2,muted);
+        line(34,y-9,40,y-9,muted);
+        text(pinned[i],65,y,16,ink);
     }
-    auto props=BitmapProperties(PixelFormat(DXGI_FORMAT_B8G8R8A8_UNORM,D2D1_ALPHA_MODE_PREMULTIPLIED));
-    ok(canvas->CreateBitmap(SizeU(width,height),sky.data(),width*4,props,&scene.sky));
-    ok(canvas->CreateBitmap(SizeU(width,height),land.data(),width*4,props,&scene.terrain));
-    D2D1_GRADIENT_STOP stops[]={{0,ColorF(p.haze,.88f)},{.4f,ColorF(p.light,.45f)},{1,ColorF(p.light,0)}};
-    ComPtr<ID2D1GradientStopCollection> gradient;
-    ok(canvas->CreateGradientStopCollection(stops,3,&gradient));
-    ok(canvas->CreateRadialGradientBrush(RadialGradientBrushProperties(Point2F(),Point2F(),1,1),
-                                         gradient.Get(),&scene.halo));
+    text(L"Recent",31,435,15,secondary,true);
+    const wchar_t *history[] = {L"Launch update",L"Onboarding copy",L"Weekly design review",L"Research highlights"};
+    int first = sentAt ? 0 : 1;
+    if (sentAt) box(16,459,235,40,0x29282F,9);
+    for(int i=first;i<4;i++)
+        text(history[i],32,479.f+(i-first)*42,16,i==0 ? ink : muted);
+    box(22,722,224,1,0x303035);
+    dot(45,765,19,0x47415F);
+    text(L"AM",45,765,13,0xEFEAFF,true,true);
+    text(L"Alex Morgan",77,754,16,ink,true);
+    text(L"Studio team",77,776,14,secondary);
 }
 
-void landscape(int index,float x,float y,float w,float sun) {
-    float h=w/1.5f;
-    auto area=RectF(x,y,x+w,y+h);
-    auto &scene=scenes[index];
-    canvas->PushAxisAlignedClip(area,D2D1_ANTIALIAS_MODE_ALIASED);
-    canvas->DrawBitmap(scene.sky.Get(),area);
-    auto center=Point2F(x+.59f*w,y+h*(.55f-.362f*sun));
-    scene.halo->SetCenter(center);
-    scene.halo->SetRadiusX(h*.41f);
-    scene.halo->SetRadiusY(h*.41f);
-    canvas->FillRectangle(area,scene.halo.Get());
-    disk(center.x,center.y,h*.112f,0xFFF7D7);
-    canvas->DrawBitmap(scene.terrain.Get(),area);
-    canvas->PopAxisAlignedClip();
+void fileChip(float x,float y) {
+    box(x,y,211,45,hover==File || notesOpen ? 0x3E3C4A : 0x333339,11);
+    outline(x+.5f,y+.5f,210,44,11,0x4B4A54,1);
+    outline(x+16,y+12,16,21,3,accent);
+    line(x+20,y+19,x+28,y+19,accent,1.4f);
+    line(x+20,y+24,x+26,y+24,accent,1.4f);
+    text(L"Launch notes.md",45+x,22+y,16,ink,true);
 }
 
-void render(){
-    canvas->BeginDraw();
-    canvas->Clear(ColorF(0x101114));
-    box(0,0,960,56,panel);
-    disk(33,28,11,accent);
-    box(19,28,28,12,panel);
-    for(int j=0;j<3;++j) box(20.f+3*j,29.f+4*j,26.f-6*j,2,accent,1);
-    label(L"Solstice",56,13,21,ink,true);
-    box(155,17,1,22,edge);
-    label(L"Landscapes",176,18,14,muted);
-    line(267,22,272,28,muted);
-    line(272,28,267,34,muted);
-    label(L"Alpine dusk",287,18,14,ink,true);
-    box(818,11,122,34,hover==4?0xFFE4C5:accent,8);
-    for(int i : {-1,1}) for(int j : {-1,1}) {
-        float x=840.f+6*i,y=28.f+6*j;
-        line(x,y,x-4*i,y,panel);
-        line(x,y,x,y-4*j,panel);
-    }
-    label(preview?L"Edit scene":L"Preview",858,17,14,panel,true);
-    box(0,55,960,1,edge);
-    if(preview) {
-        landscape(palette,138,70,684,altitude);
-        ok(canvas->EndDraw());
+void drawComposer() {
+    bool reply = sentAt != 0;
+    float top = composerY(), height = reply ? 124.f : 177.f;
+    float bar = top+height-34;
+    box(left,top+6,800,height,0x151519,24);
+    box(left,top,800,height,0x27272C,24);
+    outline(left,top,800,height,24,focused ? 0x9990C9 : 0x494950,focused ? 1.8f : 1.2f);
+    if (!reply) fileChip(left+21,top+18);
+    float y = reply ? top+34 : top+90;
+    if (draft.empty())
+        text(reply ? L"Ask a follow-up" : L"Ask about your notes",left+25,y,21,secondary);
+    float end=text(draft,left+25,y,21,ink);
+    if (focused) box(end+1,y-12,2,25,accent,1);
+    line(left+24,bar,left+43,bar,muted,2);
+    line(left+33.5f,bar-9.5f,left+33.5f,bar+9.5f,muted,2);
+    box(left+61,bar-9,1,18,0x53535B);
+    text(L"Aster Pro",left+80,bar-1,16,muted,true);
+    line(left+161,bar-2,left+166,bar+3,muted);
+    line(left+166,bar+3,left+171,bar-2,muted);
+    float cx=right-36;
+    dot(cx,bar,21,draft.empty()?0x404046:hover==Send?0xE2DBFF:accent);
+    unsigned arrow=draft.empty()?secondary:0x272331;
+    line(cx,bar-9,cx,bar+10,arrow,2.4f);
+    line(cx-8,bar-1,cx,bar-9,arrow,2.4f);
+    line(cx,bar-9,cx+8,bar-1,arrow,2.4f);
+}
+
+void drawThread() {
+    float age=elapsed(answerAt);
+    fileChip(right-211,105);
+    box(right-482,161,482,55,0x302E3D,19);
+    text(question,right-457,188,20,ink);
+    symbol(left+15,276,16);
+    text(L"Aster",left+43,275,19,ink,true);
+    if(age<.42f) {
+        for(int i=0;i<3;i++) dot(left+126+i*12,276-3*std::sin(12*age-i),3,accent);
         return;
     }
-    for(int y=70;y<540;y+=16) for(int x=10;x<630;x+=16) disk(float(x),float(y),.7f,0x303136);
-    box(26,95,582,390,0x08080A,2);
-    landscape(palette,28,96,578,altitude);
-    label(L"Alpine dusk",28,500,13,muted,true);
-    label(L"3 : 2     /     1080 \u00d7 720 px",455,500,13,muted);
-
-    box(636,56,324,484,panel);
-    box(636,56,1,484,edge);
-    label(L"Scene",658,73,22,ink,true);
-    for(int i=0;i<3;i++) {
-        float y=84.f+i*6, x=i==1?921.f:931.f;
-        line(917,y,936,y,muted);
-        disk(x,y,2.6f,ink);
-    }
-    label(L"Color palette",658,120,15,ink,true);
-    for(int i=0;i<3;i++) {
-        float y=154.f+55*i;
-        bool active=palette==i;
-        unsigned border=active?accent:hover==i?0x65666E:edge;
-        box(657,y,282,48,border,9);
-        box(658.3f,y+1.3f,279.4f,45.4f,active?0x352E27:hover==i?0x303137:0x232429,8);
-        landscape(i,667,y+9,45,.58f);
-        label(palettes[i].name,726,y+13,15,active?accent:ink,true);
-        if(active) {
-            disk(917,y+24,9,accent);
-            line(913,y+24,916,y+27,panel,1.7f);
-            line(916,y+27,921,y+21,panel,1.7f);
-        } else {
-            tint(0x777882);
-            canvas->DrawEllipse(Ellipse(Point2F(917,y+24),7,7),brush.Get(),1.3f);
+    // Offline sample copy appears in word groups, timed from the submit event.
+    int chars = int((age-.42f)*106);
+    for(int i=0;i<(compact?2:4);i++) {
+        std::wstring row = compact ? shortReply[i] : initialReply[i];
+        if (chars<=0) break;
+        if(chars<int(row.size())) {
+            auto split = row.find(L' ',chars);
+            row = row.substr(0,split);
         }
+        float y = 327.f+i*39+(i==3?12.f:0);
+        text(row,left,y,i==0?26.f:20.f,ink,i==0);
+        chars-=int(row.size())+1;
     }
-    box(658,333,280,1,edge);
-    label(L"Sun height",658,353,15,ink,true);
-    box(881,350,57,27,0x2C2D32,6);
-    label(std::to_wstring(int(altitude*100+.5f))+L"%",895,353,14,accent,true);
-    float knob=666+264*altitude;
-    box(666,402,264,4,0x41434C,2);
-    box(666,402,knob-666,4,accent,2);
-    for(int i=0;i<=10;i++) box(666.f+i*26.4f,417,1,i%5?3.f:6.f,0x64656D);
-    if(dragging || hover==3) disk(knob,404,14,0x806349);
-    disk(knob,404,8,accent);
-    disk(knob,404,3,panel);
-    box(658,474,280,1,edge);
-    for(int i=0;i<2;++i) {
-        float x=658.f+i*31;
-        box(x,494,25,22,edge,5);
-        label(i?L"\u2192":L"\u2190",x+5,494,14,ink);
+    if (complete()) {
+        float y=actionY();
+        unsigned border = hover==Shorten || hover==Restore ? accent : 0x52515C;
+        box(left,y,184,42,pressed==Shorten?0x3A3746:0x242429,21);
+        outline(left,y,184,42,21,border,1.2f);
+        for (int i=0;i<3;i++) line(left+20,y+15+i*6,left+36-i*3,y+15+i*6,accent,1.65f);
+        text(compact?L"Restore draft":L"Make it shorter",left+49,y+20,16,ink,true);
     }
-    label(L"Switch palette",726,495,13,muted);
+}
+
+void render() {
+    canvas->BeginDraw();
+    canvas->Clear(ColorF(surface));
+    if (expanded) drawSidebar();
+    float x=expanded?231.f:36.f;
+    outline(x-10,31,21,17,4,muted);
+    line(x-3,31,x-3,48,muted,1.5f);
+    if (!expanded) text(L"Aster",70,39,23,ink,true);
+    if (sentAt) text(L"Launch update",center+offset(),39,17,muted,true,true);
+    for(int i=0;i<3;i++) dot(1386.f+i*8,39,2,muted);
+    canvas->SetTransform(Matrix3x2F::Translation(offset(),0));
+    if (!sentAt) {
+        symbol(center,219,40);
+        text(L"How can I help, Alex?",center,303,45,ink,false,true,L"Georgia");
+    } else {
+        drawThread();
+    }
+    drawComposer();
+    if(notesOpen) {
+        float y=sentAt ? 161.f : 213.f;
+        box(left,y,800,140,0x313138,15);
+        text(L"Launch notes.md",left+25,y+28,18,ink,true);
+        text(L"Friday, 10 am PT     New workspace goes live",left+25,y+65,17,ink);
+        text(L"Design and engineering approved. Maya leads the customer demo.",left+25,y+93,17,ink);
+        text(L"Final changes due Thursday at noon.",left+25,y+119,17,ink);
+    }
+    canvas->SetTransform(Matrix3x2F::Identity());
+    outline(.75f,.75f,W-1.5f,H-1.5f,22,0x3A3A40,1.5f);
     ok(canvas->EndDraw());
 }
 
-int hit(int x,int y) {
-    if(x>=818 && x<940 && y>=11 && y<45) return 4;
-    if(preview) return -1;
-    if(x>=657 && x<939 && y>=154 && y<319 && (y-154)%55<48) return (y-154)/55;
-    if(x>=650 && x<945 && y>=382 && y<428) return 3;
-    return -1;
+Action hit(float x, float y) {
+    if (y<62 && std::abs(x-(expanded?231.f:36.f))<21) return Sidebar;
+    if (expanded && x<255 && y>=90 && y<=137) return NewChat;
+    x-=offset();
+    if (x<left || x>right) return None;
+    if (sentAt && complete() && x<left+184 && y>=actionY() && y<=actionY()+42)
+        return compact ? Restore : Shorten;
+    if (sentAt && x>=right-211 && y>=105 && y<150) return File;
+    float dy=y-composerY();
+    float height=sentAt ? 124.f : 177.f;
+    if (dy<0 || dy>height) return None;
+    if (!sentAt && x<left+231 && dy>18 && dy<63) return File;
+    if (x>right-60 && dy>height-60) return Send;
+    return Compose;
 }
+
+void activate(Action action) {
+    focused = action==Compose;
+    notesOpen = action==File && !notesOpen;
+    if (action==Sidebar) expanded=!expanded;
+    if (action==NewChat) {
+        draft.clear();
+        question.clear();
+        sentAt=answerAt=0;
+    }
+    if (action==Send && !draft.empty()) {
+        question=draft;
+        draft.clear();
+        sentAt=answerAt=GetTickCount64();
+        compact=false;
+    }
+    if (action==Shorten || action==Restore) {
+        compact=action==Shorten;
+        answerAt=GetTickCount64();
+    }
+}
+
 LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp) {
-    int x=int(GET_X_LPARAM(lp)/scale), y=int(GET_Y_LPARAM(lp)/scale);
-    switch(msg){
+    switch(msg) {
     case WM_WINDOWPOSCHANGING: {
         auto p=reinterpret_cast<WINDOWPOS*>(lp);
         p->x=p->y=0;
@@ -269,28 +290,27 @@ LRESULT CALLBACK proc(HWND h,UINT msg,WPARAM wp,LPARAM lp) {
     case WM_PRINT: case WM_PRINTCLIENT: return 0;
     case WM_MOUSEACTIVATE: return MA_NOACTIVATE;
     case WM_LBUTTONDOWN:
-        hover=hit(x,y);
-        dragging=hover==3;
-        if(hover==4) preview=!preview;
-        if(hover>=0 && hover<3) palette=hover;
-        render();
-        return 0;
-    case WM_MOUSEMOVE:
-        hover=hit(x,y);
-        if(dragging && (wp & MK_LBUTTON)) altitude=std::clamp((x-666)/264.f,0.f,1.f);
-        render();
-        return 0;
     case WM_LBUTTONUP:
-        dragging=false;
+    case WM_MOUSEMOVE: {
+        Action target=hit(float(GET_X_LPARAM(lp)),float(GET_Y_LPARAM(lp)));
+        if(msg==WM_MOUSEMOVE && target==hover) return 0;
+        hover=target;
+        if(msg==WM_LBUTTONDOWN) pressed=target;
+        if(msg==WM_LBUTTONUP) {
+            if(pressed==target) activate(target);
+            pressed=None;
+        }
+        render();
+        return 0;
+    }
+    case WM_CHAR:
+        if(focused && wp>=32 && draft.size()<42) draft+=wchar_t(wp);
         render();
         return 0;
     case WM_KEYDOWN:
-        if(!preview && (lp & (1<<24))){
-            int scan=(lp>>16)&255;
-            if(wp==VK_RIGHT && scan==0x4d) palette=(palette+1)%3;
-            if(wp==VK_LEFT && scan==0x4b) palette=(palette+2)%3;
-            render();
-        }
+        if(wp==VK_RETURN && focused) activate(Send);
+        if(wp==VK_BACK && !draft.empty()) draft.pop_back();
+        render();
         return 0;
     case WM_PAINT: {
         PAINTSTRUCT ps;
@@ -315,15 +335,14 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int){
     cls.lpszClassName=L"EasyDemoDirect2DFixture";
     if(!RegisterClassW(&cls)) return 2;
     HWND hwnd=CreateWindowExW(WS_EX_LAYERED|WS_EX_TRANSPARENT|WS_EX_NOACTIVATE|WS_EX_TOOLWINDOW,cls.lpszClassName,
-        L"Solstice GPU fixture",WS_POPUP,-20000,-20000,W,H,nullptr,nullptr,instance,nullptr);
+        L"Aster GPU fixture",WS_POPUP,-20000,-20000,W,H,nullptr,nullptr,instance,nullptr);
     if(!hwnd) return 3;
     ok(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, factory.GetAddressOf()));
     ok(factory->CreateHwndRenderTarget(RenderTargetProperties(D2D1_RENDER_TARGET_TYPE_HARDWARE,
-        PixelFormat(),96*scale,96*scale),HwndRenderTargetProperties(hwnd,SizeU(W,H)),&canvas));
+        PixelFormat(),96,96),HwndRenderTargetProperties(hwnd,SizeU(W,H)),&canvas));
     ok(canvas->CreateSolidColorBrush(ColorF(ink),&brush));
     ok(DWriteCreateFactory(DWRITE_FACTORY_TYPE_SHARED,__uuidof(IDWriteFactory),
         reinterpret_cast<IUnknown**>(fonts.GetAddressOf())));
-    for(int i=0;i<3;i++) prepare(scenes[i],palettes[i]);
     if(!SetLayeredWindowAttributes(hwnd,0,0,LWA_ALPHA)) return 8;
     SetWindowPos(hwnd,HWND_BOTTOM,0,0,W,H,SWP_SHOWWINDOW|SWP_NOACTIVATE);
     SetTimer(hwnd,1,40,nullptr);

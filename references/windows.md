@@ -85,7 +85,7 @@ Run `python -B $demo capture manual.json --take takes/manual`. Trim the recordin
 
 ## Hardware test
 
-The included fixture draws a single custom surface with a hardware-only Direct2D render target. Its window is transparent, click-through and non-activating. The test checks the real compositor and window messages without moving the user's pointer. Use a Visual Studio Developer PowerShell with MSVC and the Windows SDK. Compiling the fixture is optional for normal use.
+Aster is an offline chat sample with a hardware-only Direct2D render target. Its transparent, click-through window stays in the background. EasyDemo records the real compositor while window messages drive text entry and clicks. The attachment and both streamed responses are built-in examples. The sample operates entirely locally. Use a Visual Studio Developer PowerShell with MSVC and the Windows SDK. Compiling the fixture is optional for normal use.
 
 ```powershell
 New-Item -ItemType Directory -Force .\build | Out-Null
@@ -95,4 +95,4 @@ Start-Sleep -Seconds 1
 python -B scripts/demo.py make assets/windows-gpu.json --take takes/gpu -o renders/gpu.mp4
 ```
 
-The fixture closes after 60 seconds. Run only one copy at a time. Expect the palette to change from Apricot to Indigo, the sun to rise as the slider moves and ArrowRight to select Spruce. Preview then expands the finished landscape. Check for four successful entries in `takes/gpu/frames.json`. Since the fixture is intentionally non-activating, use the message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.
+The fixture closes after 60 seconds. Run one copy at a time. The plan enters a request about the attached launch notes, sends the prompt and selects **Make it shorter**. Check the three visual changes in `takes/gpu/frames.json`, then verify that the final reply keeps the Friday launch time and Thursday deadline visible. Use the default window-message path for this test. The unit tests exercise foreground packet creation with a simulated desktop.

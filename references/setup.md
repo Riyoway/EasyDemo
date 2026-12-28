@@ -34,11 +34,11 @@ Start-Sleep -Seconds 3
 python -B scripts/demo.py make assets/windows.json --take takes/poster -o renders/poster.mp4
 ```
 
-The plan changes the palette, generates a landscape and opens the preview. Use the [hardware test](windows.md#hardware-test) to exercise GPU drawing and custom hit testing.
+The Contour plan selects Blue hour, switches to the second composition and opens the full poster preview. Try [Aster](windows.md#hardware-test) for a GPU-rendered chat with scripted responses and animated topography.
 
 ## Browser example
 
-The local HTML board adds a production task and marks it complete. It needs no external service.
+The local Fieldwork project board adds a production task, marks it complete and updates the project progress to 75%. The sample runs offline.
 
 ```sh
 python -B scripts/demo.py make assets/web.json --take takes/board -o renders/board.mp4

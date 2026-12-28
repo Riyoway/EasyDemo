@@ -1,106 +1,265 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fieldwork · Project tasks</title>
+<title>Fieldwork · Coastal film</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;display:grid;grid-template-columns:242px auto;background:#15171b;color:#f2f4f6;
-  font:16px/1.45 "Segoe UI",sans-serif;letter-spacing:-.015em;color-scheme:dark}
-aside{padding:34px 20px;background:#0e1013;border-right:1px solid #282c31;color:#c0c6cd;
-  height:100vh;display:flex;flex-direction:column}
-strong{color:white;display:flex;align-items:center;font-size:24px;gap:12px;letter-spacing:-.05em;margin-left:11px}
-strong i{width:26px;height:27px;border-radius:15px 0 15px 0;background:repeating-linear-gradient(56deg,#a1f2ce 0 4px,transparent 4px 6px)}
-aside small{color:#8e969f;font-weight:600;margin:50px 14px 15px}
-aside div{display:flex;align-items:center;gap:13px;padding:11px 14px;margin-bottom:4px}
-aside svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-aside b{border-radius:4px;display:block;width:11px;height:11px;background:var(--c,#8ee9bf)}
-.active{color:#c3ffe7;background:#1b3530;border-radius:9px}
-aside footer{margin-top:auto;padding:20px 14px 0;border-top:1px solid #282b32;font-size:14px}
-main{max-width:1050px;width:100%;margin:0 auto;padding:34px 7%}
-nav{display:flex;align-items:center;gap:13px;color:#a3abb7;font-size:15px}
-nav i{color:#606772}nav span{color:#f0f4f6;font-weight:600}
-.avatar{background:#33324c;color:#e6deff;border-radius:50%;padding:8px;font:600 13px "Segoe UI",sans-serif;margin-left:auto;width:34px;text-align:center}
-section{height:172px;margin:35px 0 31px;background:linear-gradient(115deg,#103331,#1f514d 51%,#217173);
-  border-radius:16px;display:flex;align-items:center;padding:36px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff16}
-h1{font-size:40px;letter-spacing:-.055em;line-height:1.1;margin:0 0 20px}
-section small{font-size:15px;color:#d5ede7}
-#progress{background:#ffffff2a;width:230px;height:6px;overflow:hidden;border-radius:9px;margin-top:10px}
-#progress div{height:100%;width:50%;transition:width .42s ease;background:#a1f2ce;border-radius:9px}
-section svg{position:absolute;right:0;bottom:0;height:100%;max-width:54%}
-h2{font-size:22px;margin:0 0 16px;letter-spacing:-.04em}
-form{padding:7px;background:#1e2127;border:1px solid #41464f;display:flex;border-radius:12px;transition:.18s;margin-bottom:14px}
-form:focus-within{border-color:#7ddaaf;box-shadow:0 0 0 4px #9af8cd12}
-input,button{font:inherit;letter-spacing:inherit;border:0;background:none;color:inherit}
-input{min-width:0;flex:1;padding:0 12px;outline:none;font-size:17px}input::placeholder{color:#9ca5b3}
-button{cursor:pointer}
-#add{padding:10px 20px;border-radius:8px;background:#a1f2ce;color:#103929;font-weight:600}
-#add:hover{background:#cdfce5}
-.row{border-bottom:1px solid #30333a;display:flex;align-items:center;padding:17px 0;gap:13px;min-height:63px}
-.row small{margin-left:auto;background:#302c41;color:#d2c6f9;padding:4px 11px;font-size:13px;border-radius:6px}
-.row small[data-team="Sound"]{color:#ffca93;background:#382c24}
-.row button{border:1.6px solid #788491;width:22px;height:22px;border-radius:50%;padding:0;color:#11372b;line-height:1;flex-shrink:0}
-.row button:hover{border-color:#a1f2ce;background:#284738}
-.row button.done{background:#8ee9bf;border-color:#8ee9bf}
-.done:after{content:"✓"}.done + span{color:#989fa9;text-decoration:line-through}
-#latest~small{color:#a1f2ce;background:#1b3730}
-@media(max-width:830px){aside{display:none}body{display:block}main{padding:22px 6%}svg{opacity:.45}section>div{z-index:1}section{padding:24px;margin:22px 0}h1{font-size:32px}#add{padding:10px}}
+:root {
+  color-scheme: dark;
+  --surface: #17191d;
+  --edge: #303339;
+  --dim: #a3a8b3;
+  --blue: #a5c9ff;
+  --green: #79dbb3;
+}
+* { box-sizing: border-box }
+body {
+  margin: 0; min-height: 100vh;
+  display: grid; grid-template-columns: 238px minmax(0,1fr);
+  font: 16px/1.45 "Segoe UI", system-ui, sans-serif;
+  color: #f2f3f6; background: var(--surface);
+}
+button, input {
+  background: none; border: 0; color: inherit; padding: 0;
+  font: inherit; letter-spacing: -.015em;
+}
+button { cursor: pointer }
+button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px }
+svg {
+  width: 19px; height: 19px; fill: none; stroke: currentColor;
+  stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; flex-shrink: 0;
+}
+aside {
+  display: flex; flex-direction: column;
+  padding: 0 15px; background: #101114; border-right: 1px solid var(--edge);
+}
+.brand {
+  display: flex; align-items: center; gap: 12px;
+  height: 76px; padding-left: 13px; font-size: 23px; font-weight: 650; letter-spacing: -.045em;
+}
+.brand i {
+  width: 25px; height: 26px; border-radius: 13px 0 13px 0;
+  background: repeating-linear-gradient(56deg,#b3d3ff 0 4px,transparent 4px 6px);
+}
+aside button, footer {
+  display: flex; align-items: center; gap: 13px; text-align: left;
+  padding: 10px 13px; margin: 2px 0; border-radius: 8px; font-size: 15px; color: #c6cad2;
+}
+aside button:hover { background: #212327 }
+aside button.active { color: #e7f0ff; background: #262e3c; font-weight: 600 }
+aside small { margin: 35px 13px 10px; color: #9096a2; font-weight: 600 }
+aside button i { width: 12px; height: 12px; margin: 0 4px; border-radius: 4px; background: var(--dot) }
+aside footer {
+  margin-top: auto; padding: 19px 10px;
+  border-top: 1px solid #282b31; border-radius: 0; color: #eceef3;
+}
+footer span { display: block; font-size: 13px; color: var(--dim) }
+.avatar {
+  display: inline-grid; place-items: center; width: 30px; height: 30px; flex-shrink: 0;
+  border-radius: 50%; background: #373557; color: #dbd2ff; font-size: 12px; font-weight: 650;
+}
+.avatar[data-id="NR"] { color: #ffdbbf; background: #593826 }
+.avatar[data-id="JL"] { color: #a2eadc; background: #1d4844 }
+footer .avatar { width: 36px; height: 36px; font-size: 14px }
+header {
+  height: 66px; padding: 0 38px; border-bottom: 1px solid var(--edge);
+  display: flex; align-items: center; gap: 13px; color: var(--dim); font-size: 14px;
+}
+header strong { color: #e7eaf0; font-weight: 500 }
+header svg.arrow { width: 13px }
+.people { margin-left: auto; display: flex; flex-direction: row-reverse }
+.people .avatar { margin-left: -6px; box-shadow: 0 0 0 2px var(--surface) }
+main { width: 100%; max-width: 1110px; margin: auto; padding: 36px 6% 32px }
+.summary { display: flex; align-items: center; gap: 19px }
+.symbol {
+  width: 61px; height: 61px; display: grid; place-items: center; border-radius: 16px;
+  color: #b6d4ff; background: #233750; border: 1px solid #364e6a;
+}
+.symbol svg { width: 31px; height: 31px; stroke-width: 1.55 }
+h1 { margin: 0; line-height: 1.15; font-size: 34px; font-weight: 620; letter-spacing: -.04em }
+#status { margin: 6px 0 0; font-size: 15px; color: var(--dim) }
+progress {
+  appearance: none; width: 156px; height: 6px; margin-left: auto;
+  border: 0; overflow: hidden; border-radius: 6px; background: #343940;
+}
+progress::-webkit-progress-bar { background: transparent }
+progress::-webkit-progress-value { background: var(--blue); border-radius: 6px; transition: width .38s ease }
+#percent { color: #c4d9ff; font-size: 15px; font-variant-numeric: tabular-nums }
+nav { display: flex; gap: 27px; border-bottom: 1px solid var(--edge); margin: 31px 0 20px }
+nav button { display: flex; align-items: center; gap: 9px; color: var(--dim); font-size: 15px; height: 48px; border-bottom: 2px solid transparent }
+nav button:hover { color: white }
+nav .selected { color: var(--blue); border-bottom-color: var(--blue); font-weight: 600 }
+#sort { margin-left: auto; font-size: 14px }
+form {
+  display: flex; align-items: center; gap: 12px;
+  padding: 7px 7px 7px 17px; border-radius: 11px;
+  background: #202329; border: 1px solid #3c4049; transition: box-shadow .16s, border-color .16s;
+}
+form:focus-within { border-color: #729ade; box-shadow: 0 0 0 3px #749fef22 }
+input { min-width: 0; flex: 1; outline: none; padding: 8px 0; font-size: 17px }
+input::placeholder { color: #989faa }
+#add { display: flex; align-items: center; gap: 7px; padding: 9px 16px; background: #aacdff; border-radius: 7px; color: #112848; font-size: 15px; font-weight: 650 }
+#add:hover { background: #c3ddff }
+#add:active { transform: scale(.97) }
+.row, .head { display: grid; grid-template-columns: minmax(0,1fr) 18% 15% 13%; gap: 14px; align-items: center; border-bottom: 1px solid var(--edge); padding: 0 13px }
+.head { margin-top: 14px; height: 45px; color: #9fa6b2; font-size: 14px; font-weight: 500 }
+.row { min-height: 65px; font-size: 16px; letter-spacing: -.01em }
+.row:hover { background: #ffffff04 }
+.row label { display: flex; align-items: center; gap: 15px; min-height: 60px; overflow-wrap: anywhere; cursor: pointer }
+.row button {
+  width: 21px; height: 21px; border: 1.5px solid #888f9a; border-radius: 50%; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 13px; line-height: 1; font-weight: bold;
+}
+.row label:hover button { border-color: var(--blue); background: #28364a }
+.row button.done, .row label:hover button.done { color: #12201e; background: var(--green); border-color: var(--green) }
+.row button.done::before { content: "✓" }
+.row .done + span { color: #999faa; text-decoration: line-through }
+.row small { justify-self: start; padding: 3px 10px 4px; border-radius: 6px; background: #302c41; color: #d4c8f9 }
+.row small[data-team="Sound"] { color: #ffca93; background: #382c24 }
+.row small[data-team="Editing"] { color: #9edeca; background: #1b3730 }
+.row time { font-size: 14px; color: #bac0c9 }
+.row .avatar { margin-left: 10px }
+#empty { color: var(--dim); padding: 20px 12px }
+@media(max-width:900px) {
+  body { display: block }
+  aside { display: none }
+  main { padding: 26px 4% }
+}
+@media(max-width:600px) {
+  header { padding: 0 16px }
+  .people, progress, #sort, .row time, .head span:nth-child(3), .row .avatar, .head span:last-child { display: none }
+  .row, .head { grid-template-columns: 1fr 86px; padding: 0 4px }
+  .summary, nav { gap: 12px }
+  h1 { font-size: 26px }
+}
 </style>
+</head>
+<body>
 <aside>
-<strong><i></i>Fieldwork</strong>
-<small>Workspace</small>
-<div><svg viewBox="0 0 20 20"><path d="M2 11l3-7h10l3 7v5H2zM2 11h5l1 2h4l1-2h5"/></svg>Inbox</div>
-<div><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M6 10l3 3 5-6"/></svg>My tasks</div>
-<div><svg viewBox="0 0 20 20"><rect x="2" y="4" width="16" height="14" rx="3"/><path d="M6 2v4m8-4v4M2 9h16"/></svg>Calendar</div>
-<small>Projects</small>
-<div class="active"><b></b>Coastal film</div><div><b style="--c:#cbacf5"></b>Studio weekend</div><div><b style="--c:#ffb880"></b>Summer journal</div>
-<footer>Studio team</footer>
+  <div class="brand"><i></i>Fieldwork</div>
+  <small>Workspace</small>
+  <button data-view="mine"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>My tasks</button>
+  <button data-view="all"><svg viewBox="0 0 24 24"><path d="m12 3 10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5"/></svg>All projects</button>
+  <small>Projects</small>
+  <button data-view="Coastal film" class="active"><i style="--dot:#90bcff"></i>Coastal film</button>
+  <button data-view="Studio weekend"><i style="--dot:#c6adfa"></i>Studio weekend</button>
+  <button data-view="Summer journal"><i style="--dot:#f1b183"></i>Summer journal</button>
+  <footer><b class="avatar">AL</b><div>Alex Lee<span>Studio team</span></div></footer>
 </aside>
+<div>
+<header>
+  <svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v11H3zM3 7V4h7l2 3h8v2"/></svg>
+  Studio team <svg class="arrow" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg>
+  <strong id="crumb">Coastal film</strong>
+  <div class="people" aria-label="Team members"><b class="avatar" data-id="NR">NR</b><b class="avatar" data-id="JL">JL</b><b class="avatar">AL</b></div>
+</header>
 <main>
-<nav>Projects <i>/</i> Coastal film <i>/</i> <span>Overview</span><span class="avatar">AL</span></nav>
-<section>
-<div><h1>Coastal film</h1><small id="status"></small><div id="progress"><div></div></div></div>
-<svg viewBox="0 0 440 180" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
-<circle cx="316" cy="61" r="39" fill="#fff6d1"/>
-<path d="M0 200Q102 30 253 92T480 22V200" fill="#56978c"/>
-<path d="M40 192Q108 89 215 117T464 45V192" fill="#317272"/>
-<path d="M94 188Q170 165 225 124T440 98V183" fill="#1b515c"/>
-<path d="M211 185Q323 128 353 145T455 127V190" fill="#122f3e"/>
-<path d="M176 42q10 -1 14 7q5 -9 14 -9M218 28q8 0 11 5q4 -7 10 -7" fill="none" stroke="#98dbc3" stroke-width="2"/>
-</svg>
-</section>
-<h2>Production tasks</h2>
-<form><input id="task" placeholder="Add a task…" aria-label="Task name" autocomplete="off"><button id="add">Add task</button></form>
-<div id="rows"></div>
+  <div class="summary">
+    <div class="symbol"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="4"/><path d="M7 4v16M17 4v16M2 9h5m-5 6h5M17 9h5m-5 6h5"/></svg></div>
+    <div><h1>Coastal film</h1><p id="status"></p></div>
+    <progress id="progress" aria-label="Project completion"></progress><strong id="percent"></strong>
+  </div>
+  <nav>
+    <button class="selected" data-filter="all">All tasks</button>
+    <button data-filter="open">Open</button>
+    <button data-filter="done">Completed</button>
+    <button id="sort"><svg viewBox="0 0 24 24"><path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/></svg><span>Newest first</span></button>
+  </nav>
+  <form>
+    <input id="task" placeholder="Add a task…" aria-label="Task name" autocomplete="off" maxlength="70">
+    <button id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add task</button>
+  </form>
+  <div class="head"><span>Task</span><span>Category</span><span>Due date</span><span>Assignee</span></div>
+  <div id="rows"></div>
+  <p id="empty" hidden>No tasks in this view.</p>
 </main>
+</div>
 <script>
-const rows=document.querySelector('#rows'), field=document.querySelector('#task')
-function update(){
- const total=rows.children.length, done=rows.querySelectorAll('.done').length
- document.querySelector('#status').textContent=done+' of '+total+' tasks complete'
- document.querySelector('#progress div').style.width=100*done/total+'%'
+const find = selector => document.querySelector(selector)
+const field = find('#task')
+const members = {AL:'Alex Lee', NR:'Nora Reyes', JL:'Jamie Lin'}
+const tasks = [
+  ['Record ambient sound','Sound','Jun 12','JL',false,'Coastal film'],
+  ['Prepare the shot list','Planning','Jun 10','NR',true,'Coastal film'],
+  ['Confirm locations','Planning','Jun 8','AL',true,'Coastal film'],
+  ['Book the studio','Planning','Jun 14','AL',false,'Studio weekend'],
+  ['Edit the feature','Editing','Jun 18','NR',false,'Summer journal']
+].map(([label, category, date, owner, done, project]) => ({label, category, date, owner, done, project}))
+let view = 'Coastal film', filter = 'all', newest = true, latest
+
+function element(tag, text, className) {
+  const node = document.createElement(tag)
+  node.textContent = text
+  if (className) node.className = className
+  return node
 }
-function row(label,tag,done=false,fresh=false){
- const el=document.createElement('div')
- el.className='row'
- const check=document.createElement('button'), name=document.createElement('span'), team=document.createElement('small')
- name.textContent=label
- team.textContent=tag
- team.dataset.team=tag
- check.classList.toggle('done',done)
- check.setAttribute('aria-label','Toggle '+label)
- check.onclick=()=>{check.classList.toggle('done');update()}
- if(fresh){document.querySelector('#latest')?.removeAttribute('id');check.id='latest'}
- el.append(check,name,team)
- rows.prepend(el)
- update()
+
+function render() {
+  const visible = tasks.filter(task => view === 'all' || (view === 'mine' ? task.owner === 'AL' : view === task.project))
+  const done = visible.filter(task => task.done).length
+  find('#status').textContent = done + ' of ' + visible.length + ' tasks complete'
+  find('#progress').max = visible.length || 1
+  find('#progress').value = done
+  find('#percent').textContent = Math.round(100 * done / (visible.length || 1)) + '%'
+  const current = document.querySelector('aside [data-view].active').textContent
+  find('h1').textContent = current
+  find('#crumb').textContent = current
+  const list = find('#rows')
+  list.replaceChildren()
+  if (!newest) visible.reverse()
+  for (const task of visible) {
+    if (filter !== 'all' && task.done !== (filter === 'done')) continue
+    const row = element('div', '', 'row')
+    const title = element('label', '')
+    const button = element('button', '', task.done ? 'done' : '')
+    title.append(button,element('span',task.label))
+    button.setAttribute('aria-pressed', task.done)
+    button.setAttribute('aria-label', 'Toggle ' + task.label)
+    if (task === latest) button.id = 'latest'
+    button.onclick = () => {
+      task.done = !task.done
+      render()
+    }
+    const category = element('small',task.category)
+    category.dataset.team = task.category
+    const avatar = element('b',task.owner,'avatar')
+    avatar.dataset.id = task.owner
+    avatar.title = members[task.owner]
+    row.append(title, category, element('time',task.date), avatar)
+    list.append(row)
+  }
+  find('#empty').hidden = Boolean(list.children.length)
+  document.querySelectorAll('[data-filter]').forEach(btn => btn.classList.toggle('selected',btn.dataset.filter === filter))
 }
-row('Confirm locations','Planning',true)
-row('Prepare the shot list','Planning',true)
-row('Record ambient sound','Sound')
-document.querySelector('form').onsubmit=e=>{
- e.preventDefault()
- if(field.value.trim()){row(field.value.trim(),'Editing',false,true);field.value=''}
+document.querySelectorAll('[data-view]').forEach(btn => btn.onclick = () => {
+  document.querySelector('aside [data-view].active').classList.remove('active')
+  btn.classList.add('active')
+  view = btn.dataset.view
+  filter = 'all'
+  render()
+})
+document.querySelectorAll('[data-filter]').forEach(btn => btn.onclick = () => {
+  filter = btn.dataset.filter
+  render()
+})
+find('#sort').onclick = () => {
+  newest = !newest
+  find('#sort span').textContent = newest ? 'Newest first' : 'Oldest first'
+  render()
 }
+find('form').onsubmit = event => {
+  event.preventDefault()
+  const label = field.value.trim()
+  if (!label) return
+  const project = ['all','mine'].includes(view) ? 'Coastal film' : view
+  latest = {label, category:'Editing', date:'Jun 15', owner:'AL', done:false, project}
+  tasks.unshift(latest)
+  field.value = ''
+  filter = 'all'
+  render()
+}
+render()
 </script>
+</body>
 </html>

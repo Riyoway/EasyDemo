@@ -2,17 +2,19 @@
   "kind": "web", "url": "board.html", "colorScheme": "dark", "viewport": [1280, 720], "scale": 1.5,
   "ready": "#task", "start": [0.41, 0.56],
   "steps": [
-    {"op": "click", "selector": "#task", "frame": [0.517, 0.46], "after": 0.16},
+    {"op": "click", "selector": "#task", "frame": [0.451, 0.397], "after": 0.16},
     {"op": "type", "text": "Review the final cut", "after": 0.42},
-    {"op": "click", "selector": "#add", "frame": [0.583, 0.51], "zoom": 1.44, "after": 1.35},
+    {"op": "click", "selector": "#add", "frame": [0.59, 0.455], "zoom": 1.34, "after": 1.05},
     {"op": "expect", "selector": "#latest"},
-    {"op": "click", "selector": "#latest", "frame": [0.51, 0.475], "zoom": 1.84, "after": 0.27},
-    {"op": "expect", "selector": "#latest.done"}
+    {"op": "click", "selector": "#latest", "frame": [0.451, 0.397], "after": 0.62},
+    {"op": "expect", "selector": "#latest.done"},
+    {"op": "expect", "selector": "#status:has-text('3 of 4 tasks complete')"},
+    {"op": "move", "at": [0.51,0.716], "travel":0.6}
   ],
-  "outro": 2.45,
+  "outro": 1.85,
   "edit": {
     "size": [1280, 720], "fps": 60,
-    "camera": {"zoom": 1.79, "hold": 0.72, "join": 3.15},
+    "camera": {"zoom": 2.17, "hold": 0.92, "join": 3.15},
     "style": {"background": {"mode": "auto", "lockPerProject": false}},
     "cursor": {"idle": 1.4}
   }
